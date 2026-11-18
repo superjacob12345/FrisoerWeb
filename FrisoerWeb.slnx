@@ -2,5 +2,13 @@
   <Folder Name="/Klasserne/">
     <Project Path="UserStoryLib/KlasseLib.csproj" />
   </Folder>
+  <Folder Name="/Repositories/">
+    <File Path="AdminRepository.cs" />
+    <File Path="BehandlingRepository.cs" />
+    <File Path="BookingRepository.cs" />
+    <File Path="FrisoerRepository.cs" />
+    <File Path="HaarproduktRepository.cs" />
+    <File Path="KundeRepository.cs" />
+  </Folder>
   <Project Path="FrisoerWeb/FrisoerWeb.csproj" />
 </Solution>
