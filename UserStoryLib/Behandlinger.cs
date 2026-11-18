@@ -37,6 +37,10 @@ namespace UserStoryLib
 
         public Behandling()
         {
+            _behandlingId = 0;
+            _navn = "";
+            _pris = 0;
+            _varighed = 0;
 
         }
         public Behandling (int behandlingId, string navn, decimal pris, int varighed)
@@ -48,7 +52,7 @@ namespace UserStoryLib
         }
         public override string ToString()
         {
-            return $"{_navn} - {_pris} kr. ({_varighed} min)";
+            return $"{_behandlingId}:{_navn} - {_pris} kr. ({_varighed} min)";
         }
     }
 }
