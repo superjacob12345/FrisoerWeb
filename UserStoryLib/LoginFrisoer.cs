@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace UserStoryLib
+namespace KlasseLib
 {
     public class LoginFrisoer
     {
@@ -20,11 +20,6 @@ namespace UserStoryLib
             Email = email;
             Password = password;
 
-            FrisoerId = 0;
-            PhoneNumber = "";
-            Name = "";
-            Email = "";
-            Password = "";
         }
 
         public int frisoerId

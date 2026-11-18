@@ -19,10 +19,7 @@ namespace KlasseLib
             ProduktNavn = produktNavn;
             ProduktPris = produktPris;
             LagerBeholdning = lagerBeholdning;
-            produktID = 0;
-            produktNavn = "";
-            produktPris = 0;
-            lagerBeholdning = 0;
+            
         }
 
         public int ProduktID
