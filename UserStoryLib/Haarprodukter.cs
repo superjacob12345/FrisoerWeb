@@ -13,6 +13,18 @@ namespace KlasseLib
         private int lagerBeholdning;
 
 
+        public Haarprodukter(int produktID, string produktNavn, int produktPris, int lagerBeholdning)
+        {
+            ProduktID = produktID;
+            ProduktNavn = produktNavn;
+            ProduktPris = produktPris;
+            LagerBeholdning = lagerBeholdning;
+            produktID = 0;
+            produktNavn = "";
+            produktPris = 0;
+            lagerBeholdning = 0;
+        }
+
         public int ProduktID
         {
             get { return produktID; }
