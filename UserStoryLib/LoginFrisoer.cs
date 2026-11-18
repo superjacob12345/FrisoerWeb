@@ -20,11 +20,6 @@ namespace KlasseLib
             Email = email;
             Password = password;
 
-            FrisoerId = 0;
-            PhoneNumber = "";
-            Name = "";
-            Email = "";
-            Password = "";
         }
 
         public int frisoerId

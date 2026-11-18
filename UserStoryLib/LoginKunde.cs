@@ -18,11 +18,7 @@
             Email = email;
             Password = password;
 
-            KundeId=0;
-            PhoneNumber = "";
-            Name = "";
-            Email = "";
-            Password = "";
+       
         }
 
         public int kundeId
