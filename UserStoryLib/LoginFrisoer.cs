@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace UserStoryLib
+namespace KlasseLib
 {
     public class LoginFrisoer
     {
