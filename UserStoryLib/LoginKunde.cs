@@ -4,11 +4,11 @@
     {
         // instance variables
 
-        public int KundeId;
-        public string PhoneNumber;
-        public string Name;
-        public string Email;
-        public string Password;
+        private int KundeId;
+        private string PhoneNumber;
+        private string Name;
+        private string Email;
+        private string Password;
 
         public LoginKunde(int kundeId, string phoneNumber, string name, string email, string password)
         {
