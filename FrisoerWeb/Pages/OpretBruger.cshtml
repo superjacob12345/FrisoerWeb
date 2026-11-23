@@ -1,0 +1,47 @@
+@page
+@model OpretBrugerModel
+@{
+    ViewData["Title"] = "Opret bruger";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1>Opret bruger</h1>
+
+        <form method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Navn" class="form-label">Navn</label>
+                <input asp-for="Navn" class="form-control" />
+                <span asp-validation-for="Navn" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">E-mail</label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Telefon" class="form-label">Telefon</label>
+                <input asp-for="Telefon" class="form-control" />
+                <span asp-validation-for="Telefon" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Adgangskode" class="form-label">Adgangskode</label>
+                <input asp-for="Adgangskode" class="form-control" />
+                <span asp-validation-for="Adgangskode" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Opret bruger</button>
+        </form>
+
+        <p class="mt-3">Har du allerede en bruger? <a asp-page="/Login">Log ind her</a></p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

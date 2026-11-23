@@ -18,6 +18,23 @@ namespace KlasseLib.Repositories
         {
             return _items.Find(x => x.kundeId == id);
         }
+        // Tjekker om en e-mail allerede er i brug (store/små bogstaver er ligegyldige)
+        public bool EmailFindes(string email)
+        {
+            return _items.Exists(x => string.Equals(x.email.Trim(), email.Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Finder en kunde ud fra e-mail - returnerer null hvis den ikke findes
+        public LoginKunde? GetByEmail(string email)
+        {
+            return _items.Find(x => string.Equals(x.email.Trim(), email.Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Giver det næste ledige id
+        public int NaesteId()
+        {
+            return _items.Count == 0 ? 1 : _items.Max(x => x.kundeId) + 1;
+        }
 
         // Tilføjer en ny - kaster fejl hvis id allerede findes
         public void Add(LoginKunde item)

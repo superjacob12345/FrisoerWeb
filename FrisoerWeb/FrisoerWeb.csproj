@@ -6,4 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\UserStoryLib\KlasseLib.csproj" />
+  </ItemGroup>
+
 </Project>
