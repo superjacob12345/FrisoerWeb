@@ -12,9 +12,14 @@
         {
             <div class="alert alert-success">@besked</div>
         }
+        else if (!string.IsNullOrEmpty(Model.ReturnUrl))
+        {
+            <div class="alert alert-info">Du skal være logget ind for at fortsætte.</div>
+        }
 
         <form method="post" novalidate>
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
 
             <div class="mb-3">
                 <label asp-for="Email" class="form-label">E-mail</label>

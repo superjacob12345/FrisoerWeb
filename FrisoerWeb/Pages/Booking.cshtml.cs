@@ -1,12 +1,179 @@
+using KlasseLib;
+using KlasseLib.Repositories;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace FrisoerWeb.Pages
 {
-    public class BookingModel : PageModel
+    // US-6: Som kunde vil jeg gerne kunne booke en behandling hos en frisør.
+    // US-8: Samme side bruges til at ændre en booking (når AendrId er sat).
+    public class BookingModel : KundePageModel
     {
-        public void OnGet()
+        private readonly BookingRepository _bookingRepository;
+        private readonly FrisoerRepository _frisoerRepository;
+        private readonly BehandlingRepository _behandlingRepository;
+
+        public BookingModel(BookingRepository bookingRepository, FrisoerRepository frisoerRepository, BehandlingRepository behandlingRepository)
         {
+            _bookingRepository = bookingRepository;
+            _frisoerRepository = frisoerRepository;
+            _behandlingRepository = behandlingRepository;
+        }
+
+        [BindProperty(SupportsGet = true)]
+        public int? BehandlingId { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public int? FrisoerId { get; set; }
+
+        [BindProperty(SupportsGet = true)]
+        public DateOnly? Dato { get; set; }
+
+        // Id på den booking der ændres - null når der laves en ny booking
+        [BindProperty(SupportsGet = true)]
+        public int? AendrId { get; set; }
+
+        // Den valgte starttid
+        [BindProperty]
+        public DateTime? Tid { get; set; }
+
+        public List<Behandling> Behandlinger { get; private set; } = new List<Behandling>();
+        public List<LoginFrisoer> Frisoerer { get; private set; } = new List<LoginFrisoer>();
+        public List<DateTime> LedigeTider { get; private set; } = new List<DateTime>();
+
+        // Den booking der ændres (kun sat i ændre-tilstand)
+        public Booking? Eksisterende { get; private set; }
+
+        public bool ErAendring
+        {
+            get { return AendrId != null; }
+        }
+
+        // Er behandling, frisør og dato valgt, så vi kan vise tider?
+        public bool AltValgt
+        {
+            get { return BehandlingId != null && FrisoerId != null && Dato != null; }
+        }
+
+        public DateOnly IDag
+        {
+            get { return DateOnly.FromDateTime(DateTime.Now); }
+        }
+
+        public IActionResult OnGet()
+        {
+            if (KundeId == null)
+            {
+                return TilLogin();
+            }
+
+            if (ErAendring)
+            {
+                Eksisterende = HentEgenBooking();
+                if (Eksisterende == null)
+                {
+                    return NotFound();
+                }
+
+                // Udfyld formularen med bookingens nuværende valg
+                BehandlingId ??= Eksisterende.BehandlingId;
+                FrisoerId ??= Eksisterende.FrisoerId;
+                Dato ??= Eksisterende.Dato;
+            }
+
+            IndlaesValg();
+            return Page();
+        }
+
+        public IActionResult OnPost()
+        {
+            if (KundeId == null)
+            {
+                return TilLogin();
+            }
+
+            if (ErAendring)
+            {
+                Eksisterende = HentEgenBooking();
+                if (Eksisterende == null)
+                {
+                    return NotFound();
+                }
+            }
+
+            Behandling? behandling = BehandlingId == null ? null : _behandlingRepository.GetById(BehandlingId.Value);
+            LoginFrisoer? frisoer = FrisoerId == null ? null : _frisoerRepository.GetById(FrisoerId.Value);
+
+            if (behandling == null) ModelState.AddModelError(nameof(BehandlingId), "Vælg en behandling");
+            if (frisoer == null) ModelState.AddModelError(nameof(FrisoerId), "Vælg en frisør");
+            if (Dato == null) ModelState.AddModelError(nameof(Dato), "Vælg en dato");
+            if (Tid == null) ModelState.AddModelError(nameof(Tid), "Vælg en tid");
+
+            if (!ModelState.IsValid)
+            {
+                IndlaesValg();
+                return Page();
+            }
+
+            DateTime start = Tid!.Value;
+            DateTime slut = start.AddMinutes(behandling!.Varighed);
+
+            // Tiden skal være en af de ledige tider på den valgte dag (åbningstid, fremtid og ikke booket)
+            List<DateTime> ledige = _bookingRepository.LedigeTider(frisoer!.frisoerId, Dato!.Value, behandling.Varighed, DateTime.Now, AendrId);
+            bool ok = ledige.Contains(start);
+
+            int bookingId = 0;
+            if (ok && ErAendring)
+            {
+                ok = _bookingRepository.Flyt(AendrId!.Value, frisoer.frisoerId, behandling.BehandlingId, start, slut);
+                bookingId = AendrId.Value;
+            }
+            else if (ok)
+            {
+                Booking? ny = _bookingRepository.Book(KundeId.Value, frisoer.frisoerId, behandling.BehandlingId, start, slut);
+                ok = ny != null;
+                bookingId = ny?.BookingId ?? 0;
+            }
+
+            if (!ok)
+            {
+                ModelState.AddModelError(nameof(Tid), "Tiden er desværre ikke ledig længere. Vælg en anden tid.");
+                IndlaesValg();
+                return Page();
+            }
+
+            TempData["Besked"] = ErAendring ? "Din booking er ændret." : "Din tid er booket.";
+            return RedirectToPage("/Bekraeftelse", new { id = bookingId });
+        }
+
+        // Henter bookingen der skal ændres - men kun hvis den tilhører kunden og ikke er aflyst
+        private Booking? HentEgenBooking()
+        {
+            Booking? booking = _bookingRepository.GetById(AendrId!.Value);
+            if (booking == null || booking.KundeId != KundeId || !booking.ErAktiv)
+            {
+                return null;
+            }
+            return booking;
+        }
+
+        // Fylder dropdowns og ledige tider ud
+        private void IndlaesValg()
+        {
+            Behandlinger = _behandlingRepository.GetAll();
+            Frisoerer = _frisoerRepository.GetAll();
+
+            if (!AltValgt)
+            {
+                return;
+            }
+
+            Behandling? behandling = _behandlingRepository.GetById(BehandlingId!.Value);
+            if (behandling == null || _frisoerRepository.GetById(FrisoerId!.Value) == null)
+            {
+                return;
+            }
+
+            LedigeTider = _bookingRepository.LedigeTider(FrisoerId!.Value, Dato!.Value, behandling.Varighed, DateTime.Now, AendrId);
         }
     }
 }

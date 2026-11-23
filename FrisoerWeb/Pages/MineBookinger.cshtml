@@ -1,0 +1,48 @@
+@page
+@model MineBookingerModel
+@{
+    ViewData["Title"] = "Mine bookinger";
+}
+
+<h1>Mine bookinger</h1>
+
+@if (TempData["Besked"] is string besked)
+{
+    <div class="alert alert-success">@besked</div>
+}
+
+@if (Model.Bookinger.Count == 0)
+{
+    <p>Du har ingen kommende bookinger.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Dato</th>
+                <th>Tid</th>
+                <th>Frisør</th>
+                <th>Behandling</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var v in Model.Bookinger)
+            {
+                <tr>
+                    <td>@v.Booking.StartTid.ToString("dddd d. MMMM yyyy")</td>
+                    <td>@v.Booking.StartTid.ToString("HH:mm") - @v.Booking.SlutTid.ToString("HH:mm")</td>
+                    <td>@v.FrisoerNavn</td>
+                    <td>@v.BehandlingNavn</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-page="/Booking" asp-route-AendrId="@v.Booking.BookingId" class="btn btn-sm btn-outline-primary">Ændr</a>
+                        <a asp-page="/AflysBooking" asp-route-id="@v.Booking.BookingId" class="btn btn-sm btn-outline-danger">Aflys</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-page="/Booking" class="btn btn-primary">Book en ny tid</a>

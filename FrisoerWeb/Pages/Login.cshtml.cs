@@ -30,6 +30,10 @@ namespace FrisoerWeb.Pages
         [DataType(DataType.Password)]
         public string Adgangskode { get; set; } = "";
 
+        // Siden kunden skal sendes tilbage til efter login (fx /Booking)
+        [BindProperty(SupportsGet = true)]
+        public string? ReturnUrl { get; set; }
+
         public void OnGet()
         {
         }
@@ -56,6 +60,11 @@ namespace FrisoerWeb.Pages
             HttpContext.Session.SetInt32(SessionKundeId, kunde!.kundeId);
             HttpContext.Session.SetString(SessionKundeNavn, kunde.name);
 
+            // Kun lokale adresser, så login ikke kan bruges til at sende folk videre til fremmede sider
+            if (!string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
+            {
+                return LocalRedirect(ReturnUrl);
+            }
             return RedirectToPage("/Index");
         }
 

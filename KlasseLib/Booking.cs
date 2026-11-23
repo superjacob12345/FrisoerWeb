@@ -6,6 +6,10 @@ namespace KlasseLib
 {
     public class Booking
     {
+        // Mulige værdier for Status
+        public const string StatusBooket = "Booket";
+        public const string StatusAflyst = "Aflyst";
+
         // instance variables
 
         private int bookingId;
@@ -13,20 +17,26 @@ namespace KlasseLib
         private DateTime startTid;
         private DateTime slutTid;
         private string status;
+        private int kundeId;
+        private int frisoerId;
+        private int behandlingId;
 
         public Booking(int bookingId, DateOnly dato, DateTime startTid, DateTime slutTid, string status)
         {
-            BookingId = bookingId;
-            Dato = dato;
-            StartTid = startTid;
-            SlutTid = slutTid;
-            Status = status;
+            this.bookingId = bookingId;
+            this.dato = dato;
+            this.startTid = startTid;
+            this.slutTid = slutTid;
+            this.status = status;
+        }
 
-            bookingId = 0;
-            dato = new DateOnly();
-            startTid = new DateTime();
-            slutTid = new DateTime();
-            status = "";
+        // Constructor til en ny booking: hvem (kunde), hos hvem (frisør), hvad (behandling) og hvornår
+        public Booking(int bookingId, int kundeId, int frisoerId, int behandlingId, DateTime startTid, DateTime slutTid)
+            : this(bookingId, DateOnly.FromDateTime(startTid), startTid, slutTid, StatusBooket)
+        {
+            this.kundeId = kundeId;
+            this.frisoerId = frisoerId;
+            this.behandlingId = behandlingId;
         }
 
         public int BookingId
@@ -57,9 +67,37 @@ namespace KlasseLib
             get { return status; }
             set { status = value; }
         }
+
+        // Kunden der har booket tiden
+        public int KundeId
+        {
+            get { return kundeId; }
+            set { kundeId = value; }
+        }
+
+        // Frisøren tiden er booket hos
+        public int FrisoerId
+        {
+            get { return frisoerId; }
+            set { frisoerId = value; }
+        }
+
+        // Behandlingen der er booket
+        public int BehandlingId
+        {
+            get { return behandlingId; }
+            set { behandlingId = value; }
+        }
+
+        // En booking er aktiv, så længe den ikke er aflyst
+        public bool ErAktiv
+        {
+            get { return status != StatusAflyst; }
+        }
+
         public override string ToString()
         {
-            return $"BookingId: {BookingId}, Dato: {Dato}, StartTid: {StartTid}, SlutTid: {SlutTid}, Status: {Status}";
+            return $"BookingId: {BookingId}, KundeId: {KundeId}, FrisoerId: {FrisoerId}, BehandlingId: {BehandlingId}, Dato: {Dato}, StartTid: {StartTid}, SlutTid: {SlutTid}, Status: {Status}";
         }
     }
 }
