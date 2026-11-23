@@ -10,12 +10,12 @@ namespace FrisoerWeb.Pages
     // US-1: Som kunde vil jeg gerne oprette en bruger så jeg kan booke tider.
     public class OpretBrugerModel : PageModel
     {
-        private readonly KundeRepository _kundeRepository;
-        private readonly PasswordHasher<LoginKunde> _hasher = new PasswordHasher<LoginKunde>();
+        private readonly UserRepository _userRepository;
+        private readonly PasswordHasher<LoginUser> _hasher = new PasswordHasher<LoginUser>();
 
-        public OpretBrugerModel(KundeRepository kundeRepository)
+        public OpretBrugerModel(UserRepository userRepository)
         {
-            _kundeRepository = kundeRepository;
+            _userRepository = userRepository;
         }
 
         [BindProperty]
@@ -44,7 +44,7 @@ namespace FrisoerWeb.Pages
 
         public IActionResult OnPost()
         {
-            if (!string.IsNullOrWhiteSpace(Email) && _kundeRepository.EmailFindes(Email))
+            if (!string.IsNullOrWhiteSpace(Email) && _userRepository.EmailFindes(Email))
             {
                 ModelState.AddModelError(nameof(Email), "E-mail er allerede i brug");
             }
@@ -54,17 +54,17 @@ namespace FrisoerWeb.Pages
                 return Page();
             }
 
-            LoginKunde kunde = new LoginKunde(
-                _kundeRepository.NaesteId(),
+            LoginUser user = new LoginUser(
+                _userRepository.NaesteId(),
                 Telefon.Trim(),
                 Navn.Trim(),
                 Email.Trim(),
-                "");
+                "","Kunde");
 
             // Adgangskoden gemmes som hash - aldrig i klar tekst
-            kunde.password = _hasher.HashPassword(kunde, Adgangskode);
+            user.password = _hasher.HashPassword(user, Adgangskode);
 
-            _kundeRepository.Add(kunde);
+            _userRepository.Add(user);
 
             TempData["Besked"] = "Din bruger er oprettet. Du kan nu logge ind.";
             return RedirectToPage("/Login");

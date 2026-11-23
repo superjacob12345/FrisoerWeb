@@ -3,20 +3,20 @@
 namespace KlasseLib.Repositories
 {
     // Repository der holder styr på alle LoginKunde-objekter (i hukommelsen)
-    public class KundeRepository
+    public class UserRepository
     {
-        private readonly List<LoginKunde> _items = new List<LoginKunde>();
+        private readonly List<LoginUser> _items = new List<LoginUser>();
 
         // Henter alle
-        public List<LoginKunde> GetAll()
+        public List<LoginUser> GetAll()
         {
-            return new List<LoginKunde>(_items);
+            return new List<LoginUser>(_items);
         }
 
         // Finder én ud fra id - returnerer null hvis den ikke findes
-        public LoginKunde? GetById(int id)
+        public LoginUser? GetById(int id)
         {
-            return _items.Find(x => x.kundeId == id);
+            return _items.Find(x => x.userId == id);
         }
         // Tjekker om en e-mail allerede er i brug (store/små bogstaver er ligegyldige)
         public bool EmailFindes(string email)
@@ -25,31 +25,40 @@ namespace KlasseLib.Repositories
         }
 
         // Finder en kunde ud fra e-mail - returnerer null hvis den ikke findes
-        public LoginKunde? GetByEmail(string email)
+        public LoginUser? GetByEmail(string email)
         {
             return _items.Find(x => string.Equals(x.email.Trim(), email.Trim(), StringComparison.OrdinalIgnoreCase));
+        }
+
+        public void UpdateRolle(int id, string newRolle)
+        {
+            LoginUser? user = GetById(id);
+            if (user != null)
+            {
+                user.rolle = newRolle;
+            }
         }
 
         // Giver det næste ledige id
         public int NaesteId()
         {
-            return _items.Count == 0 ? 1 : _items.Max(x => x.kundeId) + 1;
+            return _items.Count == 0 ? 1 : _items.Max(x => x.userId) + 1;
         }
 
         // Tilføjer en ny - kaster fejl hvis id allerede findes
-        public void Add(LoginKunde item)
+        public void Add(LoginUser item)
         {
-            if (GetById(item.kundeId) != null)
+            if (GetById(item.userId) != null)
             {
-                throw new ArgumentException($"Der findes allerede en LoginKunde med id {item.kundeId}");
+                throw new ArgumentException($"Der findes allerede en LoginKunde med id {item.userId}");
             }
             _items.Add(item);
         }
 
         // Opdaterer en eksisterende ud fra id - returnerer false hvis den ikke findes
-        public bool Update(LoginKunde item)
+        public bool Update(LoginUser item)
         {
-            int index = _items.FindIndex(x => x.kundeId == item.kundeId);
+            int index = _items.FindIndex(x => x.userId == item.userId);
             if (index == -1)
             {
                 return false;
@@ -58,10 +67,21 @@ namespace KlasseLib.Repositories
             return true;
         }
 
+        public bool UpdatePassword(int id, string newPassword)
+        {
+            LoginUser? user = GetById(id);
+            if (user == null)
+            {
+                return false;
+            }
+            user.password = newPassword;
+            return true;
+        }
+
         // Sletter ud fra id - returnerer false hvis den ikke findes
         public bool Delete(int id)
         {
-            return _items.RemoveAll(x => x.kundeId == id) > 0;
+            return _items.RemoveAll(x => x.userId == id) > 0;
         }
     }
 }

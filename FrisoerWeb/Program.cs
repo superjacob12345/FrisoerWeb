@@ -3,6 +3,7 @@ using KlasseLib.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
+
 // Add services to the container.
 builder.Services.AddRazorPages();
 
@@ -28,6 +29,7 @@ builder.Services.AddSingleton(_ =>
     behandlinger.Add(new Behandling(4, "Farvning", 800, 90));
     return behandlinger;
 });
+builder.Services.AddSingleton<UserRepository>();
 
 // Session bruges til at huske hvilken kunde der er logget ind
 builder.Services.AddDistributedMemoryCache();

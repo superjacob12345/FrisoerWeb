@@ -10,13 +10,13 @@ namespace FrisoerWeb.Pages
     // US-2: Som kunde vil jeg gerne kunne logge ind, så jeg kan se mine bookinger.
     public class LoginModel : PageModel
     {
-        public const string SessionKundeId = "KundeId";
-        public const string SessionKundeNavn = "KundeNavn";
+        public const string SessionKundeId = "UserId";
+        public const string SessionKundeNavn = "UserNavn";
 
-        private readonly KundeRepository _kundeRepository;
-        private readonly PasswordHasher<LoginKunde> _hasher = new PasswordHasher<LoginKunde>();
+        private readonly UserRepository _kundeRepository;
+        private readonly PasswordHasher<LoginUser> _hasher = new PasswordHasher<LoginUser>();
 
-        public LoginModel(KundeRepository kundeRepository)
+        public LoginModel(UserRepository kundeRepository)
         {
             _kundeRepository = kundeRepository;
         }
@@ -45,7 +45,7 @@ namespace FrisoerWeb.Pages
                 return Page();
             }
 
-            LoginKunde? kunde = _kundeRepository.GetByEmail(Email);
+            LoginUser? kunde = _kundeRepository.GetByEmail(Email);
 
             bool korrekt = kunde != null &&
                 _hasher.VerifyHashedPassword(kunde, kunde.password, Adgangskode) != PasswordVerificationResult.Failed;
@@ -57,7 +57,7 @@ namespace FrisoerWeb.Pages
                 return Page();
             }
 
-            HttpContext.Session.SetInt32(SessionKundeId, kunde!.kundeId);
+            HttpContext.Session.SetInt32(SessionKundeId, kunde!.userId);
             HttpContext.Session.SetString(SessionKundeNavn, kunde.name);
 
             // Kun lokale adresser, så login ikke kan bruges til at sende folk videre til fremmede sider
