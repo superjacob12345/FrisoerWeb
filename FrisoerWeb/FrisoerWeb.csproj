@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\UserStoryLib\KlasseLib.csproj" />
+    <ProjectReference Include="..\KlasseLib\KlasseLib.csproj" />
   </ItemGroup>
 
 </Project>

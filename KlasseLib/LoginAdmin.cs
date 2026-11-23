@@ -8,11 +8,11 @@ namespace KlasseLib
     public class LoginAdmin
     {
         // Properties
-        private int AdminId { get; set; }
-        private string Navn { get; set; }
-        private string Telefon { get; set; }
-        private string Email { get; set; }
-        private string Adgangskode { get; set; }
+        public int AdminId { get; set; }
+        public string Navn { get; set; }
+        public string Telefon { get; set; }
+        public string Email { get; set; }
+        public string Adgangskode { get; set; }
 
         // Constructor
         public LoginAdmin(int adminId, string navn,

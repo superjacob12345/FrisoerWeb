@@ -2,7 +2,7 @@
 
 namespace KlasseLib.Repositories
 {
-    // Repository der holder styr på alle Behandling objekter (i hukommelsen)
+    // Repository der holder styr på alle Behandlingobjekter (i hukommelsen)
     public class BehandlingRepository
     {
         private readonly List<Behandling> _items = new List<Behandling>();
