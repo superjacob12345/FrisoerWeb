@@ -18,13 +18,13 @@ namespace KlasseLib.Repositories
             Console.WriteLine($"Produkt ID: {item.ProduktID}, Produkt Navn: {item.ProduktNavn}, Produkt Mængde: {item.LagerBeholdning}, Produkt Pris: {item.ProduktPris}");
         }
 
-        public void ReadAll()
+        public void ReadAll(Haarprodukter item)
         {
-            foreach (var item in _items)
+            foreach (var i in _items)
             {
-                Read(item);
+                Read(i);
             }
-        }
+        } 
 
         // Finder én ud fra id - returnerer null hvis den ikke findes
         public Haarprodukter? GetById(int id)
