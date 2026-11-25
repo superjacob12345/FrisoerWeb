@@ -9,13 +9,13 @@ namespace FrisoerWeb.Pages
     public class BookingModel : KundePageModel
     {
         private readonly BookingRepository _bookingRepository;
-        private readonly UserRepository _frisoerRepository;
+        private readonly UserRepository _userRepository;
         private readonly BehandlingRepository _behandlingRepository;
 
-        public BookingModel(BookingRepository bookingRepository, UserRepository frisoerRepository, BehandlingRepository behandlingRepository)
+        public BookingModel(BookingRepository bookingRepository, UserRepository userRepository, BehandlingRepository behandlingRepository)
         {
             _bookingRepository = bookingRepository;
-            _frisoerRepository = frisoerRepository;
+            _userRepository = userRepository;
             _behandlingRepository = behandlingRepository;
         }
 
@@ -101,7 +101,7 @@ namespace FrisoerWeb.Pages
             }
 
             Behandling? behandling = BehandlingId == null ? null : _behandlingRepository.GetById(BehandlingId.Value);
-            LoginUser? frisoer = FrisoerId == null ? null : _frisoerRepository.GetById(FrisoerId.Value);
+            LoginUser? frisoer = FrisoerId == null ? null : _userRepository.GetFrisoer(FrisoerId.Value);
 
             if (behandling == null) ModelState.AddModelError(nameof(BehandlingId), "Vælg en behandling");
             if (frisoer == null) ModelState.AddModelError(nameof(FrisoerId), "Vælg en frisør");
@@ -160,7 +160,7 @@ namespace FrisoerWeb.Pages
         private void IndlaesValg()
         {
             Behandlinger = _behandlingRepository.GetAll();
-            Frisoerer = _frisoerRepository.GetFrisoerer();
+            Frisoerer = _userRepository.GetByRolle("Frisoer");
 
             if (!AltValgt)
             {
@@ -168,7 +168,7 @@ namespace FrisoerWeb.Pages
             }
 
             Behandling? behandling = _behandlingRepository.GetById(BehandlingId!.Value);
-            if (behandling == null || _frisoerRepository.GetById(FrisoerId!.Value) == null)
+            if (behandling == null || _userRepository.GetFrisoer(FrisoerId!.Value) == null)
             {
                 return;
             }

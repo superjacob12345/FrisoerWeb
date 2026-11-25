@@ -10,7 +10,7 @@ builder.Services.AddRazorPages();
 // Repository med bookinger
 builder.Services.AddSingleton<BookingRepository>();
 
-// Repository med alle brugere og testfrisører
+// US-6: Repository med brugere og testfrisører med ekspertise
 builder.Services.AddSingleton(_ =>
 {
     UserRepository users = new UserRepository();

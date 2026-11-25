@@ -1,0 +1,25 @@
+using KlasseLib;
+using KlasseLib.Repositories;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+
+namespace FrisoerWeb.Pages
+{
+    // US-5: Som kunde vil jeg gerne se behandlinger med pris og varighed.
+    // Siden kan ses uden login, derfor arver den fra PageModel og ikke KundePageModel.
+    public class BehandlingerModel : PageModel
+    {
+        private readonly BehandlingRepository _behandlingRepository;
+
+        public BehandlingerModel(BehandlingRepository behandlingRepository)
+        {
+            _behandlingRepository = behandlingRepository;
+        }
+
+        public List<Behandling> Behandlinger { get; private set; } = new List<Behandling>();
+
+        public void OnGet()
+        {
+            Behandlinger = _behandlingRepository.GetAll();
+        }
+    }
+}

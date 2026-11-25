@@ -7,13 +7,13 @@ namespace FrisoerWeb.Pages
     public class MineBookingerModel : KundePageModel
     {
         private readonly BookingRepository _bookingRepository;
-        private readonly UserRepository _frisoerRepository;
+        private readonly UserRepository _userRepository;
         private readonly BehandlingRepository _behandlingRepository;
 
-        public MineBookingerModel(BookingRepository bookingRepository, UserRepository frisoerRepository, BehandlingRepository behandlingRepository)
+        public MineBookingerModel(BookingRepository bookingRepository, UserRepository userRepository, BehandlingRepository behandlingRepository)
         {
             _bookingRepository = bookingRepository;
-            _frisoerRepository = frisoerRepository;
+            _userRepository = userRepository;
             _behandlingRepository = behandlingRepository;
         }
 
@@ -29,7 +29,7 @@ namespace FrisoerWeb.Pages
             // Kun kundens egne, kommende bookinger - sorteret efter dato og tid
             Bookinger = _bookingRepository
                 .GetKommendeForKunde(KundeId.Value, DateTime.Now)
-                .Select(b => new BookingVisning(b, _frisoerRepository, _behandlingRepository))
+                .Select(b => new BookingVisning(b, _userRepository, _behandlingRepository))
                 .ToList();
 
             return Page();

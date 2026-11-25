@@ -3,27 +3,17 @@ using KlasseLib.Repositories;
 
 namespace FrisoerWeb.Pages
 {
-    // Viser en booking med navne i stedet for id
+    // En booking klar til at blive vist: med navn på frisør og behandling i stedet for id'er
     public class BookingVisning
     {
-        // Selve bookingen
         public Booking Booking { get; }
-
-        // Navn på frisøren
         public string FrisoerNavn { get; }
-
-        // Navn på behandlingen
         public string BehandlingNavn { get; }
 
-        // Finder navnene ud fra id i bookingen
-        public BookingVisning(Booking booking, UserRepository frisoerer, BehandlingRepository behandlinger)
+        public BookingVisning(Booking booking, UserRepository users, BehandlingRepository behandlinger)
         {
             Booking = booking;
-
-            // Finder frisøren, ellers Ukendt frisør
-            FrisoerNavn = frisoerer.GetById(booking.FrisoerId)?.name ?? "Ukendt frisør";
-
-            // Finder behandlingen, ellers Ukendt behandling
+            FrisoerNavn = users.GetFrisoer(booking.FrisoerId)?.name ?? "Ukendt frisør";
             BehandlingNavn = behandlinger.GetById(booking.BehandlingId)?.Navn ?? "Ukendt behandling";
         }
     }

@@ -1,0 +1,34 @@
+@page
+@model BehandlingerModel
+@{
+    ViewData["Title"] = "Behandlinger";
+}
+
+<h1>Behandlinger</h1>
+
+@if (Model.Behandlinger.Count == 0)
+{
+    <p>Der er ingen behandlinger endnu.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Behandling</th>
+                <th class="text-end">Pris</th>
+                <th class="text-end">Varighed</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var b in Model.Behandlinger)
+            {
+                <tr>
+                    <td>@b.Navn</td>
+                    <td class="text-end">@b.Pris.ToString("0") kr.</td>
+                    <td class="text-end">@b.Varighed min</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
