@@ -31,6 +31,20 @@ builder.Services.AddSingleton(_ =>
     return behandlinger;
 });
 
+// US-8: Salonens informationer
+builder.Services.AddSingleton(_ =>
+{
+    Salon salon = new Salon("Byvej 4, 3600 Frederikssund", "60 60 84 63");
+    salon.Aabningstider.Add(new Aabningstid("Mandag", "09–17"));
+    salon.Aabningstider.Add(new Aabningstid("Tirsdag", "09–19"));
+    salon.Aabningstider.Add(new Aabningstid("Onsdag", "09–17"));
+    salon.Aabningstider.Add(new Aabningstid("Torsdag", "09–19"));
+    salon.Aabningstider.Add(new Aabningstid("Fredag", "09–15"));
+    salon.Aabningstider.Add(new Aabningstid("Lørdag", "Lukket"));
+    salon.Aabningstider.Add(new Aabningstid("Søndag", "Lukket"));
+    return salon;
+});
+
 // Session bruges til at huske hvilken kunde der er logget ind
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
