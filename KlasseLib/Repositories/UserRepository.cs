@@ -30,20 +30,6 @@ namespace KlasseLib.Repositories
             return _items.Find(x => string.Equals(x.email.Trim(), email.Trim(), StringComparison.OrdinalIgnoreCase));
         }
 
-        // US-6: Henter kun brugere med rollen Frisoer
-        public List<LoginUser> GetFrisoerer()
-        {
-            List<LoginUser> frisoerer = new List<LoginUser>();
-            foreach (LoginUser u in _items)
-            {
-                if (u.rolle == "Frisoer")
-                {
-                    frisoerer.Add(u);
-                }
-            }
-            return frisoerer;
-        }
-
         // Henter alle brugere med en bestemt rolle (fx "Frisoer" eller "Kunde")
         public List<LoginUser> GetByRolle(string rolle)
         {

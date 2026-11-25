@@ -1,23 +1,32 @@
 @page
-@model FrisoerWeb.Pages.FrisoererModel
+@model FrisoererModel
 @{
     ViewData["Title"] = "Frisører";
 }
 
 <h1>Vores frisører</h1>
 
-<table class="table">
-    <tr>
-        <th>Navn</th>
-        <th>Ekspertise</th>
-    </tr>
-
-    @* Laver en række for hver frisør *@
-    @foreach (var f in Model.Frisoerer)
-    {
-        <tr>
-            <td>@f.name</td>
-            <td>@f.ekspertise</td>
-        </tr>
-    }
-</table>
+@if (Model.Frisoerer.Count == 0)
+{
+    <p>Der er ingen frisører endnu.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Frisør</th>
+                <th>Ekspertise</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var f in Model.Frisoerer)
+            {
+                <tr>
+                    <td>@f.name</td>
+                    <td>@f.ekspertise</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
