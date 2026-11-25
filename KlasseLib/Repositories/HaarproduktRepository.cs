@@ -13,6 +13,19 @@ namespace KlasseLib.Repositories
             return new List<Haarprodukter>(_items);
         }
 
+        public void Read(Haarprodukter item)
+        {
+            Console.WriteLine($"Produkt ID: {item.ProduktID}, Produkt Navn: {item.ProduktNavn}, Produkt Mængde: {item.LagerBeholdning}, Produkt Pris: {item.ProduktPris}");
+        }
+
+        public void ReadAll()
+        {
+            foreach (var item in _items)
+            {
+                Read(item);
+            }
+        }
+
         // Finder én ud fra id - returnerer null hvis den ikke findes
         public Haarprodukter? GetById(int id)
         {
