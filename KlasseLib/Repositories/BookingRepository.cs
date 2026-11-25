@@ -6,11 +6,6 @@ namespace KlasseLib.Repositories
     // Der findes kun én instans i hele appen, så alle kunder ser de samme bookinger.
     public class BookingRepository
     {
-        // Salonens åbningstider og hvor tit der kan startes en ny tid
-        public static readonly TimeOnly Aabner = new TimeOnly(9, 0);
-        public static readonly TimeOnly Lukker = new TimeOnly(17, 0);
-        public const int MinutterMellemTider = 30;
-
         private readonly List<Booking> _items = new List<Booking>();
 
         // Lås så to kunder ikke kan booke samme tid på præcis samme tidspunkt
@@ -62,30 +57,43 @@ namespace KlasseLib.Repositories
             }
         }
 
-        // Finder alle ledige starttider hos en frisør på en dato for en behandling af en given varighed
-        public List<DateTime> LedigeTider(int frisoerId, DateOnly dato, int varighedMinutter, DateTime nu, int? ignorerBookingId = null)
+        // US-9: Finder ledige tider hver hele time fra kl. 9 til 16
+        // ignorerBookingId er 0 ved en ny booking
+        public List<DateTime> LedigeTider(int frisoerId, DateOnly dato, int varighedMinutter, DateTime nu, int ignorerBookingId)
         {
             List<DateTime> tider = new List<DateTime>();
-            if (!ErAabentDag(dato) || varighedMinutter <= 0)
+
+            // Lukket om søndagen
+            if (!ErAabentDag(dato))
             {
                 return tider;
             }
 
-            DateTime start = dato.ToDateTime(Aabner);
-            DateTime lukketid = dato.ToDateTime(Lukker);
+            // Salonen lukker kl. 17
+            DateTime lukketid = dato.ToDateTime(new TimeOnly(17, 0));
 
-            lock (_laas)
+            // Går igennem hver hele time fra kl. 9 til 16
+            for (int time = 9; time <= 16; time++)
             {
-                while (start.AddMinutes(varighedMinutter) <= lukketid)
+                DateTime start = dato.ToDateTime(new TimeOnly(time, 0));
+                DateTime slut = start.AddMinutes(varighedMinutter);
+
+                // Tiden skal ligge efter nu
+                bool erIFremtiden = start > nu;
+
+                // Behandlingen skal være færdig før lukketid
+                bool naarAtBliveFaerdig = slut <= lukketid;
+
+                // Frisøren må ikke have en booking på det tidspunkt
+                bool erLedig = ErLedig(frisoerId, start, slut, ignorerBookingId);
+
+                // Tilføjer tiden hvis alt passer
+                if (erIFremtiden && naarAtBliveFaerdig && erLedig)
                 {
-                    DateTime slut = start.AddMinutes(varighedMinutter);
-                    if (start > nu && ErLedigUdenLaas(frisoerId, start, slut, ignorerBookingId))
-                    {
-                        tider.Add(start);
-                    }
-                    start = start.AddMinutes(MinutterMellemTider);
+                    tider.Add(start);
                 }
             }
+
             return tider;
         }
 

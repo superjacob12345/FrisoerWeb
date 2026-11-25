@@ -118,7 +118,7 @@ namespace FrisoerWeb.Pages
             DateTime slut = start.AddMinutes(behandling!.Varighed);
 
             // Tiden skal være en af de ledige tider på den valgte dag (åbningstid, fremtid og ikke booket)
-            List<DateTime> ledige = _bookingRepository.LedigeTider(frisoer!.userId, Dato!.Value, behandling.Varighed, DateTime.Now, AendrId);
+            List<DateTime> ledige = _bookingRepository.LedigeTider(frisoer!.userId, Dato!.Value, behandling.Varighed, DateTime.Now, IgnorerId());
             bool ok = ledige.Contains(start);
 
             int bookingId = 0;
@@ -173,7 +173,18 @@ namespace FrisoerWeb.Pages
                 return;
             }
 
-            LedigeTider = _bookingRepository.LedigeTider(FrisoerId!.Value, Dato!.Value, behandling.Varighed, DateTime.Now, AendrId);
+            // US-9: Henter ledige tider til siden
+            LedigeTider = _bookingRepository.LedigeTider(FrisoerId!.Value, Dato!.Value, behandling.Varighed, DateTime.Now, IgnorerId());
+        }
+
+        // US-9: Id på bookingen der ændres, 0 hvis det er en ny booking
+        private int IgnorerId()
+        {
+            if (AendrId == null)
+            {
+                return 0;
+            }
+            return AendrId.Value;
         }
     }
 }
