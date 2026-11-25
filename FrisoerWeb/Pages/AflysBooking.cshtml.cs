@@ -8,10 +8,10 @@ namespace FrisoerWeb.Pages
     public class AflysBookingModel : KundePageModel
     {
         private readonly BookingRepository _bookingRepository;
-        private readonly FrisoerRepository _frisoerRepository;
+        private readonly UserRepository _frisoerRepository;
         private readonly BehandlingRepository _behandlingRepository;
 
-        public AflysBookingModel(BookingRepository bookingRepository, FrisoerRepository frisoerRepository, BehandlingRepository behandlingRepository)
+        public AflysBookingModel(BookingRepository bookingRepository, UserRepository frisoerRepository, BehandlingRepository behandlingRepository)
         {
             _bookingRepository = bookingRepository;
             _frisoerRepository = frisoerRepository;

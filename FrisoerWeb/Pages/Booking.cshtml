@@ -43,7 +43,7 @@
                     <option value="">Vælg frisør</option>
                     @foreach (var f in Model.Frisoerer)
                     {
-                        <option value="@f.frisoerId" selected="@(f.frisoerId == Model.FrisoerId)">@f.name</option>
+                        <option value="@f.userId" selected="@(f.userId == Model.FrisoerId)">@f.name</option>
                     }
                 </select>
                 <span asp-validation-for="FrisoerId" class="text-danger"></span>

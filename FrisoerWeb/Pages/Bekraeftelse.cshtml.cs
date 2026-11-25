@@ -8,10 +8,10 @@ namespace FrisoerWeb.Pages
     public class BekraeftelseModel : KundePageModel
     {
         private readonly BookingRepository _bookingRepository;
-        private readonly FrisoerRepository _frisoerRepository;
+        private readonly UserRepository _frisoerRepository;
         private readonly BehandlingRepository _behandlingRepository;
 
-        public BekraeftelseModel(BookingRepository bookingRepository, FrisoerRepository frisoerRepository, BehandlingRepository behandlingRepository)
+        public BekraeftelseModel(BookingRepository bookingRepository, UserRepository frisoerRepository, BehandlingRepository behandlingRepository)
         {
             _bookingRepository = bookingRepository;
             _frisoerRepository = frisoerRepository;

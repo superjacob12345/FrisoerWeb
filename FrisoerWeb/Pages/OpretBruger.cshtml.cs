@@ -59,7 +59,9 @@ namespace FrisoerWeb.Pages
                 Telefon.Trim(),
                 Navn.Trim(),
                 Email.Trim(),
-                "","Kunde");
+                "",       // adgangskode sættes lige nedenunder
+                "Kunde",  // rolle
+                "");      // kunder har ingen ekspertise
 
             // Adgangskoden gemmes som hash - aldrig i klar tekst
             user.password = _hasher.HashPassword(user, Adgangskode);

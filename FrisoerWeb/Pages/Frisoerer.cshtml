@@ -1,0 +1,23 @@
+@page
+@model FrisoerWeb.Pages.FrisoererModel
+@{
+    ViewData["Title"] = "Frisører";
+}
+
+<h1>Vores frisører</h1>
+
+<table class="table">
+    <tr>
+        <th>Navn</th>
+        <th>Ekspertise</th>
+    </tr>
+
+    @* Laver en række for hver frisør *@
+    @foreach (var f in Model.Frisoerer)
+    {
+        <tr>
+            <td>@f.name</td>
+            <td>@f.ekspertise</td>
+        </tr>
+    }
+</table>

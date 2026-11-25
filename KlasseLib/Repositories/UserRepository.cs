@@ -30,6 +30,20 @@ namespace KlasseLib.Repositories
             return _items.Find(x => string.Equals(x.email.Trim(), email.Trim(), StringComparison.OrdinalIgnoreCase));
         }
 
+        // Henter kun brugere med rollen Frisoer
+        public List<LoginUser> GetFrisoerer()
+        {
+            List<LoginUser> frisoerer = new List<LoginUser>();
+            foreach (LoginUser u in _items)
+            {
+                if (u.rolle == "Frisoer")
+                {
+                    frisoerer.Add(u);
+                }
+            }
+            return frisoerer;
+        }
+
         public void UpdateRolle(int id, string newRolle)
         {
             LoginUser? user = GetById(id);

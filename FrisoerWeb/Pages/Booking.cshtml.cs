@@ -9,10 +9,10 @@ namespace FrisoerWeb.Pages
     public class BookingModel : KundePageModel
     {
         private readonly BookingRepository _bookingRepository;
-        private readonly FrisoerRepository _frisoerRepository;
+        private readonly UserRepository _frisoerRepository;
         private readonly BehandlingRepository _behandlingRepository;
 
-        public BookingModel(BookingRepository bookingRepository, FrisoerRepository frisoerRepository, BehandlingRepository behandlingRepository)
+        public BookingModel(BookingRepository bookingRepository, UserRepository frisoerRepository, BehandlingRepository behandlingRepository)
         {
             _bookingRepository = bookingRepository;
             _frisoerRepository = frisoerRepository;
@@ -37,7 +37,7 @@ namespace FrisoerWeb.Pages
         public DateTime? Tid { get; set; }
 
         public List<Behandling> Behandlinger { get; private set; } = new List<Behandling>();
-        public List<LoginFrisoer> Frisoerer { get; private set; } = new List<LoginFrisoer>();
+        public List<LoginUser> Frisoerer { get; private set; } = new List<LoginUser>();
         public List<DateTime> LedigeTider { get; private set; } = new List<DateTime>();
 
         // Den booking der ændres (kun sat i ændre-tilstand)
@@ -101,7 +101,7 @@ namespace FrisoerWeb.Pages
             }
 
             Behandling? behandling = BehandlingId == null ? null : _behandlingRepository.GetById(BehandlingId.Value);
-            LoginFrisoer? frisoer = FrisoerId == null ? null : _frisoerRepository.GetById(FrisoerId.Value);
+            LoginUser? frisoer = FrisoerId == null ? null : _frisoerRepository.GetById(FrisoerId.Value);
 
             if (behandling == null) ModelState.AddModelError(nameof(BehandlingId), "Vælg en behandling");
             if (frisoer == null) ModelState.AddModelError(nameof(FrisoerId), "Vælg en frisør");
@@ -118,18 +118,18 @@ namespace FrisoerWeb.Pages
             DateTime slut = start.AddMinutes(behandling!.Varighed);
 
             // Tiden skal være en af de ledige tider på den valgte dag (åbningstid, fremtid og ikke booket)
-            List<DateTime> ledige = _bookingRepository.LedigeTider(frisoer!.frisoerId, Dato!.Value, behandling.Varighed, DateTime.Now, AendrId);
+            List<DateTime> ledige = _bookingRepository.LedigeTider(frisoer!.userId, Dato!.Value, behandling.Varighed, DateTime.Now, AendrId);
             bool ok = ledige.Contains(start);
 
             int bookingId = 0;
             if (ok && ErAendring)
             {
-                ok = _bookingRepository.Flyt(AendrId!.Value, frisoer.frisoerId, behandling.BehandlingId, start, slut);
+                ok = _bookingRepository.Flyt(AendrId!.Value, frisoer.userId, behandling.BehandlingId, start, slut);
                 bookingId = AendrId.Value;
             }
             else if (ok)
             {
-                Booking? ny = _bookingRepository.Book(KundeId.Value, frisoer.frisoerId, behandling.BehandlingId, start, slut);
+                Booking? ny = _bookingRepository.Book(KundeId.Value, frisoer.userId, behandling.BehandlingId, start, slut);
                 ok = ny != null;
                 bookingId = ny?.BookingId ?? 0;
             }
@@ -160,7 +160,7 @@ namespace FrisoerWeb.Pages
         private void IndlaesValg()
         {
             Behandlinger = _behandlingRepository.GetAll();
-            Frisoerer = _frisoerRepository.GetAll();
+            Frisoerer = _frisoerRepository.GetFrisoerer();
 
             if (!AltValgt)
             {

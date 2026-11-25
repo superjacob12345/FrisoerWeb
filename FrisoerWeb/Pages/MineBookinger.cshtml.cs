@@ -7,10 +7,10 @@ namespace FrisoerWeb.Pages
     public class MineBookingerModel : KundePageModel
     {
         private readonly BookingRepository _bookingRepository;
-        private readonly FrisoerRepository _frisoerRepository;
+        private readonly UserRepository _frisoerRepository;
         private readonly BehandlingRepository _behandlingRepository;
 
-        public MineBookingerModel(BookingRepository bookingRepository, FrisoerRepository frisoerRepository, BehandlingRepository behandlingRepository)
+        public MineBookingerModel(BookingRepository bookingRepository, UserRepository frisoerRepository, BehandlingRepository behandlingRepository)
         {
             _bookingRepository = bookingRepository;
             _frisoerRepository = frisoerRepository;
