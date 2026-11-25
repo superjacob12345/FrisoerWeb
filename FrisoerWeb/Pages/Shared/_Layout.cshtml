@@ -26,6 +26,9 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-page="/Behandlinger">Behandlinger</a>
+                        </li>
                     </ul>
                     @{
                         var kundeNavn = Context.Session.GetString(FrisoerWeb.Pages.LoginModel.SessionKundeNavn);
@@ -38,6 +41,9 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-page="/MineBookinger">Mine bookinger</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/MinProfil">Min profil</a>
                             </li>
                         </ul>
                         <span class="navbar-text me-3">Logget ind som <strong>@kundeNavn</strong></span>
