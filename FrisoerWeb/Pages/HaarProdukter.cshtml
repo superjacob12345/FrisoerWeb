@@ -1,0 +1,180 @@
+﻿@page
+@model FrisoerWeb.Pages.HaarProdukterModel
+@{
+    ViewData["Title"] = "Hårprodukter";
+}
+
+<div class="products-page">
+
+    <section class="products-header">
+        <h1>Vores hårprodukter</h1>
+        <p>
+            Hos Frisørkælderen finder du udvalgte hårprodukter,
+            som hjælper dig med at pleje og style dit hår.
+        </p>
+    </section>
+
+    <section class="products-section">
+
+        <h2>Vores udvalg</h2>
+
+        <div class="products-grid">
+
+            <div class="product-card">
+                <img src="/images/shampoo.jpg"
+                     alt="Shampoo"
+                     class="product-image" />
+
+                <div class="product-content">
+                    <h3>Shampoo</h3>
+                    <p>
+                        Skånsom shampoo, der renser håret
+                        og efterlader det friskt.
+                    </p>
+                    <p class="product-price">Pris: 149 kr.</p>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <img src="/images/conditioner.jpg"
+                     alt="Conditioner"
+                     class="product-image" />
+
+                <div class="product-content">
+                    <h3>Conditioner</h3>
+                    <p>
+                        Giver håret fugt, pleje og gør det
+                        lettere at rede ud.
+                    </p>
+                    <p class="product-price">Pris: 159 kr.</p>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <img src="/images/hairwax.jpg"
+                     alt="Hårvoks"
+                     class="product-image" />
+
+                <div class="product-content">
+                    <h3>Hårvoks</h3>
+                    <p>
+                        Giver hold og mulighed for at
+                        forme frisuren.
+                    </p>
+                    <p class="product-price">Pris: 129 kr.</p>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <img src="/images/hairoil.jpg"
+                     alt="Hårolie"
+                     class="product-image" />
+
+                <div class="product-content">
+                    <h3>Hårolie</h3>
+                    <p>
+                        Plejer håret og giver en blød
+                        og glansfuld finish.
+                    </p>
+                    <p class="product-price">Pris: 179 kr.</p>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="products-footer">
+        <p>Har du spørgsmål til vores produkter?</p>
+        <a asp-page="/Index" class="product-button">
+            Tilbage til forsiden
+        </a>
+    </div>
+
+</div>
+
+<style>
+    .products-page {
+        background-color: #F3E9DF;
+        padding: 40px 20px;
+        color: #2B211B;
+    }
+
+    .products-header {
+        text-align: center;
+        padding: 40px 10px;
+    }
+
+    .products-header h1 {
+        color: #382A20;
+        font-size: 38px;
+        margin-bottom: 15px;
+    }
+
+    .products-header p {
+        max-width: 600px;
+        margin: auto;
+        font-size: 17px;
+    }
+
+    .products-section {
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    .products-section h2 {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 25px;
+    }
+
+    .product-card {
+        background-color: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    }
+
+    .product-image {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+    }
+
+    .product-content {
+        padding: 20px;
+    }
+
+    .product-content h3 {
+        color: #382A20;
+    }
+
+    .product-price {
+        font-weight: bold;
+        margin-top: 15px;
+    }
+
+    .products-footer {
+        text-align: center;
+        padding: 40px 10px 10px;
+    }
+
+    .product-button {
+        display: inline-block;
+        background-color: #382A20;
+        color: white;
+        padding: 12px 25px;
+        text-decoration: none;
+        border-radius: 5px;
+    }
+
+    .product-button:hover {
+        background-color: #5A4030;
+        color: white;
+    }
+</style>
