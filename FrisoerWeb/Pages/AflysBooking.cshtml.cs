@@ -8,13 +8,13 @@ namespace FrisoerWeb.Pages
     public class AflysBookingModel : KundePageModel
     {
         private readonly BookingRepository _bookingRepository;
-        private readonly FrisoerRepository _frisoerRepository;
+        private readonly UserRepository _userRepository;
         private readonly BehandlingRepository _behandlingRepository;
 
-        public AflysBookingModel(BookingRepository bookingRepository, FrisoerRepository frisoerRepository, BehandlingRepository behandlingRepository)
+        public AflysBookingModel(BookingRepository bookingRepository, UserRepository userRepository, BehandlingRepository behandlingRepository)
         {
             _bookingRepository = bookingRepository;
-            _frisoerRepository = frisoerRepository;
+            _userRepository = userRepository;
             _behandlingRepository = behandlingRepository;
         }
 
@@ -34,7 +34,7 @@ namespace FrisoerWeb.Pages
                 return NotFound();
             }
 
-            Visning = new BookingVisning(booking, _frisoerRepository, _behandlingRepository);
+            Visning = new BookingVisning(booking, _userRepository, _behandlingRepository);
             return Page();
         }
 

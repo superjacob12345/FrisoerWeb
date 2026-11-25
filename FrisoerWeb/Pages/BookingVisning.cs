@@ -10,10 +10,10 @@ namespace FrisoerWeb.Pages
         public string FrisoerNavn { get; }
         public string BehandlingNavn { get; }
 
-        public BookingVisning(Booking booking, FrisoerRepository frisoerer, BehandlingRepository behandlinger)
+        public BookingVisning(Booking booking, UserRepository users, BehandlingRepository behandlinger)
         {
             Booking = booking;
-            FrisoerNavn = frisoerer.GetById(booking.FrisoerId)?.name ?? "Ukendt frisør";
+            FrisoerNavn = users.GetFrisoer(booking.FrisoerId)?.name ?? "Ukendt frisør";
             BehandlingNavn = behandlinger.GetById(booking.BehandlingId)?.Navn ?? "Ukendt behandling";
         }
     }

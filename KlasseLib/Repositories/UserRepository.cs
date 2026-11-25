@@ -30,6 +30,23 @@ namespace KlasseLib.Repositories
             return _items.Find(x => string.Equals(x.email.Trim(), email.Trim(), StringComparison.OrdinalIgnoreCase));
         }
 
+        // Henter alle brugere med en bestemt rolle (fx "Frisoer" eller "Kunde")
+        public List<LoginUser> GetByRolle(string rolle)
+        {
+            return _items.FindAll(x => string.Equals(x.rolle, rolle, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Finder en frisør ud fra id - returnerer null hvis brugeren ikke findes eller ikke er frisør
+        public LoginUser? GetFrisoer(int id)
+        {
+            LoginUser? user = GetById(id);
+            if (user == null || !string.Equals(user.rolle, "Frisoer", StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+            return user;
+        }
+
         public void UpdateRolle(int id, string newRolle)
         {
             LoginUser? user = GetById(id);

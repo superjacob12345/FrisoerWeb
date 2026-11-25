@@ -7,19 +7,20 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorPages();
 
-// Ét fælles kunde-repository for hele applikationen (data ligger i hukommelsen)
-builder.Services.AddSingleton<KundeRepository>();
 builder.Services.AddSingleton<BookingRepository>();
 
-// Frisører og behandlinger kunden kan vælge imellem, når der bookes
+// Ét fælles bruger-repository for hele applikationen (data ligger i hukommelsen).
+// Frisørerne er brugere med rollen "Frisoer" - dem kan kunden vælge imellem, når der bookes.
 builder.Services.AddSingleton(_ =>
 {
-    FrisoerRepository frisoerer = new FrisoerRepository();
-    frisoerer.Add(new LoginFrisoer(1, "11111111", "Dorthe", "dorthe@frisoer.dk", ""));
-    frisoerer.Add(new LoginFrisoer(2, "22222222", "Mikkel", "mikkel@frisoer.dk", ""));
-    frisoerer.Add(new LoginFrisoer(3, "33333333", "Sara", "sara@frisoer.dk", ""));
-    return frisoerer;
+    UserRepository users = new UserRepository();
+    users.Add(new LoginUser(1, "11111111", "Dorthe", "dorthe@frisoer.dk", "", "Frisoer"));
+    users.Add(new LoginUser(2, "22222222", "Mikkel", "mikkel@frisoer.dk", "", "Frisoer"));
+    users.Add(new LoginUser(3, "33333333", "Sara", "sara@frisoer.dk", "", "Frisoer"));
+    return users;
 });
+
+// Behandlinger kunden kan vælge imellem, når der bookes
 builder.Services.AddSingleton(_ =>
 {
     BehandlingRepository behandlinger = new BehandlingRepository();
@@ -29,7 +30,6 @@ builder.Services.AddSingleton(_ =>
     behandlinger.Add(new Behandling(4, "Farvning", 800, 90));
     return behandlinger;
 });
-builder.Services.AddSingleton<UserRepository>();
 
 // Session bruges til at huske hvilken kunde der er logget ind
 builder.Services.AddDistributedMemoryCache();
