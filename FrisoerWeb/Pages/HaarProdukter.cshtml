@@ -1,5 +1,6 @@
 ﻿@page
 @model FrisoerWeb.Pages.HaarProdukterModel
+
 @{
     ViewData["Title"] = "Hårprodukter";
 }
@@ -20,8 +21,9 @@
 
         <div class="products-grid">
 
+            <!-- Shampoo -->
             <div class="product-card">
-                <img src="/images/shampoo.jpg"
+                <img src="/images/Shampoo.jpg"
                      alt="Shampoo"
                      class="product-image" />
 
@@ -35,8 +37,9 @@
                 </div>
             </div>
 
+            <!-- Conditioner -->
             <div class="product-card">
-                <img src="/images/conditioner.jpg"
+                <img src="/images/balsam.jpg"
                      alt="Conditioner"
                      class="product-image" />
 
@@ -50,8 +53,9 @@
                 </div>
             </div>
 
+            <!-- Hårvoks -->
             <div class="product-card">
-                <img src="/images/hairwax.jpg"
+                <img src="/images/voks.jpg"
                      alt="Hårvoks"
                      class="product-image" />
 
@@ -65,8 +69,9 @@
                 </div>
             </div>
 
+            <!-- Hårolie -->
             <div class="product-card">
-                <img src="/images/hairoil.jpg"
+                <img src="/images/olie.jpg"
                      alt="Hårolie"
                      class="product-image" />
 
@@ -81,11 +86,11 @@
             </div>
 
         </div>
-
     </section>
 
     <div class="products-footer">
         <p>Har du spørgsmål til vores produkter?</p>
+
         <a asp-page="/Index" class="product-button">
             Tilbage til forsiden
         </a>
@@ -105,27 +110,27 @@
         padding: 40px 10px;
     }
 
-    .products-header h1 {
-        color: #382A20;
-        font-size: 38px;
-        margin-bottom: 15px;
-    }
+        .products-header h1 {
+            color: #382A20;
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
 
-    .products-header p {
-        max-width: 600px;
-        margin: auto;
-        font-size: 17px;
-    }
+        .products-header p {
+            max-width: 600px;
+            margin: auto;
+            font-size: 17px;
+        }
 
     .products-section {
         max-width: 1100px;
         margin: auto;
     }
 
-    .products-section h2 {
-        text-align: center;
-        margin-bottom: 30px;
-    }
+        .products-section h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
 
     .products-grid {
         display: grid;
@@ -144,15 +149,16 @@
         width: 100%;
         height: 220px;
         object-fit: cover;
+        display: block;
     }
 
     .product-content {
         padding: 20px;
     }
 
-    .product-content h3 {
-        color: #382A20;
-    }
+        .product-content h3 {
+            color: #382A20;
+        }
 
     .product-price {
         font-weight: bold;
@@ -173,8 +179,8 @@
         border-radius: 5px;
     }
 
-    .product-button:hover {
-        background-color: #5A4030;
-        color: white;
-    }
+        .product-button:hover {
+            background-color: #5A4030;
+            color: white;
+        }
 </style>
