@@ -1,0 +1,69 @@
+@page
+@model FrisoerWeb.Pages.Admin.BookingerModel
+@{
+    ViewData["Title"] = "Alle bookinger";
+}
+
+<h1>Alle bookinger</h1>
+
+@if (TempData["Besked"] is string besked)
+{
+    <div class="alert alert-success">@besked</div>
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+    @* Filter: vælg en frisør *@
+    <form method="get" class="d-flex gap-2 align-items-end">
+        <div>
+            <label for="FrisoerId" class="form-label">Frisør</label>
+            <select id="FrisoerId" name="FrisoerId" class="form-select" onchange="this.form.submit()">
+                <option value="">Alle frisører</option>
+                @foreach (var f in Model.Frisoerer)
+                {
+                    <option value="@f.userId" selected="@(f.userId == Model.FrisoerId)">@f.name</option>
+                }
+            </select>
+        </div>
+        <noscript><button type="submit" class="btn btn-outline-primary">Vis</button></noscript>
+    </form>
+
+    <a asp-page="/Admin/RedigerBooking" class="btn btn-primary">Opret booking</a>
+</div>
+
+@if (Model.Bookinger.Count == 0)
+{
+    <div class="alert alert-info">Der er ingen bookinger.</div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Dato</th>
+                <th>Tid</th>
+                <th>Kunde</th>
+                <th>Frisør</th>
+                <th>Behandling</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var b in Model.Bookinger)
+            {
+                <tr>
+                    <td>@b.Booking.StartTid.ToString("ddd d. MMM yyyy")</td>
+                    <td>@b.Booking.StartTid.ToString("HH:mm") – @b.Booking.SlutTid.ToString("HH:mm")</td>
+                    <td>@b.KundeNavn</td>
+                    <td>@b.FrisoerNavn</td>
+                    <td>@b.BehandlingNavn</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-page="/Admin/RedigerBooking" asp-route-id="@b.Booking.BookingId" class="btn btn-sm btn-outline-primary">Ændr</a>
+                        <a asp-page="/Admin/SletBooking" asp-route-id="@b.Booking.BookingId" class="btn btn-sm btn-outline-danger">Slet</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-page="/Admin" class="btn btn-link px-0">&larr; Tilbage til administration</a>

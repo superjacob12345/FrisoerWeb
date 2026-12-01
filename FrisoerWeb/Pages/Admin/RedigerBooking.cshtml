@@ -1,0 +1,125 @@
+@page
+@model FrisoerWeb.Pages.Admin.RedigerBookingModel
+@{
+    ViewData["Title"] = Model.ErAendring ? "Ændr booking" : "Opret booking";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <h1>@ViewData["Title"]</h1>
+
+        @if (Model.Eksisterende != null)
+        {
+            <p class="text-muted">
+                Booking for <strong>@Model.Eksisterende.KundeNavn</strong>:
+                @Model.Eksisterende.BehandlingNavn hos @Model.Eksisterende.FrisoerNavn,
+                @Model.Eksisterende.Booking.StartTid.ToString("dddd d. MMMM yyyy 'kl.' HH:mm").
+            </p>
+        }
+
+        @* Trin 1: vælg kunde, behandling, frisør og dato *@
+        <form method="get" class="row g-3 mb-4">
+            @if (Model.ErAendring)
+            {
+                <input type="hidden" name="Id" value="@Model.Id" />
+            }
+            else
+            {
+                <div class="col-md-6 col-lg-3">
+                    <label for="KundeId" class="form-label">Kunde</label>
+                    <select id="KundeId" name="KundeId" class="form-select">
+                        <option value="">Vælg kunde</option>
+                        @foreach (var k in Model.Kunder)
+                        {
+                            <option value="@k.userId" selected="@(k.userId == Model.KundeId)">@k.name (@k.phoneNumber)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="KundeId" class="text-danger"></span>
+                </div>
+            }
+
+            <div class="col-md-6 col-lg-3">
+                <label for="BehandlingId" class="form-label">Behandling</label>
+                <select id="BehandlingId" name="BehandlingId" class="form-select">
+                    <option value="">Vælg behandling</option>
+                    @foreach (var b in Model.Behandlinger)
+                    {
+                        <option value="@b.BehandlingId" selected="@(b.BehandlingId == Model.BehandlingId)">
+                            @b.Navn (@b.Varighed min)
+                        </option>
+                    }
+                </select>
+                <span asp-validation-for="BehandlingId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <label for="FrisoerId" class="form-label">Frisør</label>
+                <select id="FrisoerId" name="FrisoerId" class="form-select">
+                    <option value="">Vælg frisør</option>
+                    @foreach (var f in Model.Frisoerer)
+                    {
+                        <option value="@f.userId" selected="@(f.userId == Model.FrisoerId)">@f.name</option>
+                    }
+                </select>
+                <span asp-validation-for="FrisoerId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <label for="Dato" class="form-label">Dato</label>
+                <input type="date" id="Dato" name="Dato" class="form-control"
+                       value="@Model.Dato?.ToString("yyyy-MM-dd")" min="@Model.IDag.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="Dato" class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <button type="submit" class="btn btn-outline-primary">Vis ledige tider</button>
+            </div>
+        </form>
+
+        @* Trin 2: vælg en ledig tid og gem *@
+        @if (Model.AltValgt)
+        {
+            <h2 class="h4">Ledige tider @Model.Dato!.Value.ToString("dddd d. MMMM")</h2>
+
+            <form method="post">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="KundeId" />
+                <input type="hidden" asp-for="BehandlingId" />
+                <input type="hidden" asp-for="FrisoerId" />
+                <input type="hidden" name="Dato" value="@Model.Dato!.Value.ToString("yyyy-MM-dd")" />
+
+                @if (Model.LedigeTider.Count == 0)
+                {
+                    <div class="alert alert-warning">
+                        Der er ingen ledige tider den dag. Salonen har åbent mandag til lørdag kl. 9-17.
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        @foreach (var t in Model.LedigeTider)
+                        {
+                            var id = "tid-" + t.ToString("HHmm");
+                            <input type="radio" class="btn-check" name="Tid" id="@id" value="@t.ToString("s")"
+                                   checked="@(t == Model.Tid)" />
+                            <label class="btn btn-outline-secondary" for="@id">@t.ToString("HH:mm")</label>
+                        }
+                    </div>
+                }
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                @if (Model.LedigeTider.Count > 0)
+                {
+                    <button type="submit" class="btn btn-primary">
+                        @(Model.ErAendring ? "Gem ændring" : "Opret booking")
+                    </button>
+                }
+                <a asp-page="/Admin/Bookinger" class="btn btn-link">Fortryd</a>
+            </form>
+        }
+        else
+        {
+            <a asp-page="/Admin/Bookinger" class="btn btn-link px-0">Fortryd</a>
+        }
+    </div>
+</div>

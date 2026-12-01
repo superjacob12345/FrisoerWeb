@@ -14,6 +14,36 @@
         <p><strong>Din ekspertise:</strong> @Model.Frisoer.ekspertise</p>
     }
 
+    @* US-17: Dagens bookinger *@
+    <h2 class="h4 mt-4">Dagens bookinger – @Model.IDag.ToString("dddd d. MMMM yyyy")</h2>
+
+    @if (Model.DagensBookinger.Count == 0)
+    {
+        <div class="alert alert-info">Du har ingen bookinger i dag.</div>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Tid</th>
+                    <th>Kunde</th>
+                    <th>Behandling</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model.DagensBookinger)
+                {
+                    <tr>
+                        <td>@b.Booking.StartTid.ToString("HH:mm") – @b.Booking.SlutTid.ToString("HH:mm")</td>
+                        <td>@b.KundeNavn</td>
+                        <td>@b.BehandlingNavn</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
     <form method="post" asp-page="/Login" asp-page-handler="Logud" class="mt-4">
         <button type="submit" class="btn btn-outline-danger">Log ud</button>
     </form>

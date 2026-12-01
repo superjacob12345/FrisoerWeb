@@ -41,6 +41,31 @@ namespace KlasseLib.Repositories
             }
         }
 
+        // US-17: Henter en frisørs (ikke aflyste) bookinger på en bestemt dag, sorteret efter tid
+        public List<Booking> GetForFrisoerPaaDag(int frisoerId, DateOnly dato)
+        {
+            lock (_laas)
+            {
+                return _items
+                    .Where(x => x.FrisoerId == frisoerId && x.ErAktiv && x.Dato == dato)
+                    .OrderBy(x => x.StartTid)
+                    .ToList();
+            }
+        }
+
+        // US-18: Henter alle (ikke aflyste) bookinger sorteret efter dato og tid.
+        // Er frisoerId sat, hentes kun den frisørs bookinger.
+        public List<Booking> GetAlleAktive(int? frisoerId)
+        {
+            lock (_laas)
+            {
+                return _items
+                    .Where(x => x.ErAktiv && (frisoerId == null || x.FrisoerId == frisoerId))
+                    .OrderBy(x => x.StartTid)
+                    .ToList();
+            }
+        }
+
         // Er salonen åben på denne dag? (lukket søndag)
         public static bool ErAabentDag(DateOnly dato)
         {

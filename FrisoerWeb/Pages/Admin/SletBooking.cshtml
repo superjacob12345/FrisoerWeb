@@ -1,0 +1,34 @@
+@page "{id:int}"
+@model FrisoerWeb.Pages.Admin.SletBookingModel
+@{
+    ViewData["Title"] = "Slet booking";
+    var v = Model.Visning!;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1>Slet booking</h1>
+
+        <div class="alert alert-warning">
+            <strong>Er du sikker?</strong> Bookingen bliver slettet, og tiden bliver ledig igen.
+        </div>
+
+        <dl class="row">
+            <dt class="col-sm-4">Kunde</dt>
+            <dd class="col-sm-8">@v.KundeNavn</dd>
+            <dt class="col-sm-4">Dato</dt>
+            <dd class="col-sm-8">@v.Booking.StartTid.ToString("dddd d. MMMM yyyy")</dd>
+            <dt class="col-sm-4">Tid</dt>
+            <dd class="col-sm-8">@v.Booking.StartTid.ToString("HH:mm") – @v.Booking.SlutTid.ToString("HH:mm")</dd>
+            <dt class="col-sm-4">Frisør</dt>
+            <dd class="col-sm-8">@v.FrisoerNavn</dd>
+            <dt class="col-sm-4">Behandling</dt>
+            <dd class="col-sm-8">@v.BehandlingNavn</dd>
+        </dl>
+
+        <form method="post">
+            <button type="submit" class="btn btn-danger">Ja, slet</button>
+            <a asp-page="/Admin/Bookinger" class="btn btn-link">Nej, fortryd</a>
+        </form>
+    </div>
+</div>

@@ -9,7 +9,19 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages();
 
 // Repository med bookinger
-builder.Services.AddSingleton<BookingRepository>();
+// Testbookinger i dag og i morgen, så frisør- og adminsiderne har noget at vise
+builder.Services.AddSingleton(_ =>
+{
+    BookingRepository bookinger = new BookingRepository();
+    DateTime iDag = DateTime.Today;
+
+    // Kunde 4 (Karen) hos Dorthe (1), Mikkel (2) og Maaz (3)
+    bookinger.Book(4, 1, 2, iDag.AddHours(10), iDag.AddHours(11));
+    bookinger.Book(4, 1, 4, iDag.AddHours(13), iDag.AddHours(14).AddMinutes(30));
+    bookinger.Book(4, 2, 1, iDag.AddHours(9), iDag.AddHours(9).AddMinutes(30));
+    bookinger.Book(4, 3, 3, iDag.AddDays(1).AddHours(11), iDag.AddDays(1).AddHours(11).AddMinutes(30));
+    return bookinger;
+});
 
 // US-6: Repository med brugere og testfrisører med ekspertise
 
@@ -49,6 +61,14 @@ builder.Services.AddSingleton(_ =>
     maaz.erFrisoer = true;
     maaz.password = hasher.HashPassword(maaz, "Frisoer123!");
     users.Add(maaz);
+
+    // Testkunde
+    LoginUser kunde = new LoginUser(
+        4, "44444444", "Karen Jensen",
+        "kunde@test.dk", "", "Kunde", "");
+
+    kunde.password = hasher.HashPassword(kunde, "Kunde123!");
+    users.Add(kunde);
 
     return users;
 });

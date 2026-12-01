@@ -52,9 +52,15 @@
                                 }
                                 else
                                 {
-                                    <a class="nav-link text-dark" asp-page="/Frisoer">Frisørside</a>
+                                    <a class="nav-link text-dark" asp-page="/Frisoer">Dagens bookinger</a>
                                 }
                             </li>
+                            @if (rolle == FrisoerWeb.Pages.LoginModel.RolleAdmin)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-page="/Admin/Bookinger">Bookinger</a>
+                                </li>
+                            }
                         </ul>
                         <span class="navbar-text me-3">Logget ind som <strong>@medarbejderNavn</strong> (@(rolle == FrisoerWeb.Pages.LoginModel.RolleAdmin ? "admin" : "frisør"))</span>
                         <form method="post" asp-page="/Login" asp-page-handler="Logud" class="d-inline">
