@@ -1,3 +1,7 @@
+
+using System.ComponentModel.DataAnnotations;
+using KlasseLib;
+
 using System.ComponentModel.DataAnnotations;
 using KlasseLib;
 using KlasseLib.Repositories;
@@ -7,18 +11,26 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace FrisoerWeb.Pages
 {
-    // US-2: Som kunde vil jeg gerne kunne logge ind, så jeg kan se mine bookinger.
     public class LoginModel : PageModel
     {
+        // De eksisterende sessionsnøgler til kunder
         public const string SessionKundeId = "UserId";
         public const string SessionKundeNavn = "UserNavn";
 
-        private readonly UserRepository _kundeRepository;
-        private readonly PasswordHasher<LoginUser> _hasher = new PasswordHasher<LoginUser>();
+        // Nye sessionsnøgler til medarbejdere
+        public const string SessionMedarbejderId = "MedarbejderId";
+        public const string SessionMedarbejderNavn = "MedarbejderNavn";
+        public const string SessionErAdmin = "ErAdmin";
+        public const string SessionErFrisoer = "ErFrisoer";
 
-        public LoginModel(UserRepository kundeRepository)
+        private readonly UserRepository _userRepository;
+
+        private readonly PasswordHasher<LoginUser> _hasher =
+            new PasswordHasher<LoginUser>();
+
+        public LoginModel(UserRepository userRepository)
         {
-            _kundeRepository = kundeRepository;
+            _userRepository = userRepository;
         }
 
         [BindProperty]
@@ -30,7 +42,6 @@ namespace FrisoerWeb.Pages
         [DataType(DataType.Password)]
         public string Adgangskode { get; set; } = "";
 
-        // Siden kunden skal sendes tilbage til efter login (fx /Booking)
         [BindProperty(SupportsGet = true)]
         public string? ReturnUrl { get; set; }
 
@@ -45,30 +56,86 @@ namespace FrisoerWeb.Pages
                 return Page();
             }
 
-            LoginUser? kunde = _kundeRepository.GetByEmail(Email);
+            LoginUser? user = _userRepository.GetByEmail(Email);
 
-            bool korrekt = kunde != null &&
-                _hasher.VerifyHashedPassword(kunde, kunde.password, Adgangskode) != PasswordVerificationResult.Failed;
+            bool korrekt = user != null &&
+                _hasher.VerifyHashedPassword(
+                    user, user.password, Adgangskode)
+                != PasswordVerificationResult.Failed;
 
             if (!korrekt)
             {
-                // Samme fejl uanset om det er e-mail eller adgangskode der er forkert
-                ModelState.AddModelError(string.Empty, "Forkert e-mail eller adgangskode");
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Forkert e-mail eller adgangskode");
+
                 return Page();
             }
 
-            HttpContext.Session.SetInt32(SessionKundeId, kunde!.userId);
-            HttpContext.Session.SetString(SessionKundeNavn, kunde.name);
+            // Rydder en eventuel tidligere login-session
+            HttpContext.Session.Clear();
 
-            // Kun lokale adresser, så login ikke kan bruges til at sende folk videre til fremmede sider
-            if (!string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
+            // Hvis brugeren er administrator
+            if (user!.erAdmin)
             {
-                return LocalRedirect(ReturnUrl);
+                HttpContext.Session.SetInt32(
+                    SessionMedarbejderId, user.userId);
+
+                HttpContext.Session.SetString(
+                    SessionMedarbejderNavn, user.name);
+
+                HttpContext.Session.SetString(
+                    SessionErAdmin, "true");
+
+                HttpContext.Session.SetString(
+                    SessionErFrisoer, user.erFrisoer ? "true" : "false");
+
+                return RedirectToPage("/Admin/Index");
             }
-            return RedirectToPage("/Index");
+
+            // Hvis brugeren er frisør
+            if (user.erFrisoer)
+            {
+                HttpContext.Session.SetInt32(
+                    SessionMedarbejderId, user.userId);
+
+                HttpContext.Session.SetString(
+                    SessionMedarbejderNavn, user.name);
+
+                HttpContext.Session.SetString(
+                    SessionErAdmin, "false");
+
+                HttpContext.Session.SetString(
+                    SessionErFrisoer, "true");
+
+                return RedirectToPage("/Frisoer/Index");
+            }
+
+            // Hvis brugeren er kunde
+            if (user.rolle == "Kunde")
+            {
+                HttpContext.Session.SetInt32(
+                    SessionKundeId, user.userId);
+
+                HttpContext.Session.SetString(
+                    SessionKundeNavn, user.name);
+
+                if (!string.IsNullOrEmpty(ReturnUrl) &&
+                    Url.IsLocalUrl(ReturnUrl))
+                {
+                    return LocalRedirect(ReturnUrl);
+                }
+
+                return RedirectToPage("/Index");
+            }
+
+            ModelState.AddModelError(
+                string.Empty, "Brugeren har ingen gyldig rolle");
+
+            return Page();
         }
 
-        // Log ud: rydder sessionen så brugeren ikke længere er logget ind
+        // Log ud
         public IActionResult OnPostLogud()
         {
             HttpContext.Session.Clear();

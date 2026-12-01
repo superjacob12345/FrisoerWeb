@@ -1,0 +1,80 @@
+﻿@page
+@model FrisoerWeb.Pages.Admin.AdminModel
+
+@{
+    ViewData["Title"] = "Administration";
+}
+
+<div class="container mt-5">
+
+    <h1>Administration</h1>
+
+    <p>
+        Velkommen til administrationen af Frisørkælderen.
+        Herfra kan du administrere salonens forskellige funktioner.
+    </p>
+
+    <hr />
+
+    <div class="row mt-4">
+
+        <!-- Kunder -->
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Kunder</h5>
+                    <p class="card-text">
+                        Se og administrer salonens kunder.
+                    </p>
+                    <a asp-page="/Admin/Kunder"
+                       class="btn btn-primary">
+                        Administrer kunder
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bookinger -->
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Bookinger</h5>
+                    <p class="card-text">
+                        Få overblik over kundernes bookinger.
+                    </p>
+                    <a asp-page="/Admin/Bookinger"
+                       class="btn btn-primary">
+                        Se bookinger
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hårprodukter -->
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Hårprodukter</h5>
+                    <p class="card-text">
+                        Administrer salonens hårprodukter.
+                    </p>
+                    <a asp-page="/Admin/HaarProdukter"
+                       class="btn btn-primary">
+                        Administrer produkter
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="mt-4">
+        <form method="post" asp-page="/Login"
+              asp-page-handler="Logud">
+            <button type="submit" class="btn btn-outline-danger">
+                Log ud
+            </button>
+        </form>
+    </div>
+
+</div>

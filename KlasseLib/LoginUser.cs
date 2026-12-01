@@ -12,7 +12,13 @@
         private string Rolle;
         private string Ekspertise;
 
-        public LoginUser(int userId, string phoneNumber, string name, string email, string password, string rolle, string ekspertise)
+        // Fortæller om brugeren har adgang til frisørdelen af systemet
+        public bool erFrisoer { get; set; } = false;
+
+        // Fortæller om brugeren har adgang til admin-delen af systemet
+        public bool erAdmin { get; set; } = false;
+
+        public LoginUser(int userId, string phoneNumber, string name, string email, string password, string rolle, string ekspertise, bool erFrisoer, bool erAdmin)
         {
             UserId = userId;
             PhoneNumber = phoneNumber;
@@ -21,6 +27,8 @@
             Password = password;
             Rolle = rolle;
             Ekspertise = ekspertise;
+            erFrisoer = erFrisoer;
+            erAdmin = erAdmin;
         }
 
         public int userId
@@ -69,7 +77,7 @@
 
         public override string ToString()
         {
-            return $"UserId: {UserId}, PhoneNumber: {PhoneNumber}, Name: {Name}, Email: {Email}, Rolle: {Rolle}, Ekspertise: {Ekspertise}";
+            return $"UserId: {UserId}, PhoneNumber: {PhoneNumber}, Name: {Name}, Email: {Email}, Rolle: {Rolle}, Ekspertise: {Ekspertise}, ErFrisoer: {erFrisoer}, ErAdmin: {erAdmin}";
         }
     }
 

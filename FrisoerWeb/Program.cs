@@ -1,5 +1,6 @@
 using KlasseLib;
 using KlasseLib.Repositories;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,14 +12,47 @@ builder.Services.AddRazorPages();
 builder.Services.AddSingleton<BookingRepository>();
 
 // US-6: Repository med brugere og testfrisører med ekspertise
+
 builder.Services.AddSingleton(_ =>
 {
     UserRepository users = new UserRepository();
-    users.Add(new LoginUser(1, "11111111", "Dorthe", "dorthe@frisoer.dk", "", "Frisoer", "Dameklip og farvning"));
-    users.Add(new LoginUser(2, "22222222", "Mikkel", "mikkel@frisoer.dk", "", "Frisoer", "Herreklip og skæg"));
-    users.Add(new LoginUser(3, "33333333", "Maaz", "Maaz@frisoer.dk", "", "Frisoer", "Striber og hårkur"));
+
+    var hasher = new PasswordHasher<LoginUser>();
+
+    // Dorthe har adgang til både frisør og administration
+    LoginUser dorthe = new LoginUser(
+        1, "11111111", "Dorthe",
+        "dorthe@frisoer.dk", "", "Frisoer",
+        "Dameklip og farvning");
+
+    dorthe.erFrisoer = true;
+    dorthe.erAdmin = true;
+    dorthe.password = hasher.HashPassword(dorthe, "Frisoer123!");
+    users.Add(dorthe);
+
+    // Mikkel har kun adgang til frisørdelen
+    LoginUser mikkel = new LoginUser(
+        2, "22222222", "Mikkel",
+        "mikkel@frisoer.dk", "", "Frisoer",
+        "Herreklip og skæg");
+
+    mikkel.erFrisoer = true;
+    mikkel.password = hasher.HashPassword(mikkel, "Frisoer123!");
+    users.Add(mikkel);
+
+    // Maaz har kun adgang til frisørdelen
+    LoginUser maaz = new LoginUser(
+        3, "33333333", "Maaz",
+        "Maaz@frisoer.dk", "", "Frisoer",
+        "Striber og hårkur");
+
+    maaz.erFrisoer = true;
+    maaz.password = hasher.HashPassword(maaz, "Frisoer123!");
+    users.Add(maaz);
+
     return users;
 });
+
 
 // Repository med behandlinger og testdata
 builder.Services.AddSingleton(_ =>
