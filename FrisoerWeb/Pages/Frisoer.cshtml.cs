@@ -28,19 +28,21 @@ namespace FrisoerWeb.Pages
 
         public IActionResult OnGet()
         {
-            IActionResult? ingenAdgang = KontrollerAdgang(LoginModel.RolleFrisoer);
-            if (ingenAdgang != null)
+            if (!HarAdgang(LoginModel.RolleFrisoer))
             {
-                return ingenAdgang;
+                return SendTilLogin(LoginModel.RolleFrisoer);
             }
 
-            int id = HttpContext.Session.GetInt32(LoginModel.SessionMedarbejderId)!.Value;
+            // Id på frisøren der er logget ind (HarAdgang har tjekket at det findes)
+            int id = (int)HttpContext.Session.GetInt32(LoginModel.SessionMedarbejderId);
             Frisoer = _userRepository.GetById(id);
 
-            DagensBookinger = _bookingRepository
-                .GetForFrisoerPaaDag(id, IDag)
-                .Select(b => new BookingVisning(b, _userRepository, _behandlingRepository))
-                .ToList();
+            // Laver hver booking om til en BookingVisning med navne i stedet for id'er
+            DagensBookinger = new List<BookingVisning>();
+            foreach (Booking booking in _bookingRepository.GetForFrisoerPaaDag(id, IDag))
+            {
+                DagensBookinger.Add(new BookingVisning(booking, _userRepository, _behandlingRepository));
+            }
 
             return Page();
         }

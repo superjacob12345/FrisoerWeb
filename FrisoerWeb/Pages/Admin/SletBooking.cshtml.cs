@@ -24,10 +24,9 @@ namespace FrisoerWeb.Pages.Admin
         // Viser "Er du sikker?"-siden
         public IActionResult OnGet(int id)
         {
-            IActionResult? ingenAdgang = KontrollerAdgang(LoginModel.RolleAdmin);
-            if (ingenAdgang != null)
+            if (!HarAdgang(LoginModel.RolleAdmin))
             {
-                return ingenAdgang;
+                return SendTilLogin(LoginModel.RolleAdmin);
             }
 
             Booking? booking = _bookingRepository.GetById(id);
@@ -43,13 +42,13 @@ namespace FrisoerWeb.Pages.Admin
         // Admin har trykket "Ja, slet"
         public IActionResult OnPost(int id)
         {
-            IActionResult? ingenAdgang = KontrollerAdgang(LoginModel.RolleAdmin);
-            if (ingenAdgang != null)
+            if (!HarAdgang(LoginModel.RolleAdmin))
             {
-                return ingenAdgang;
+                return SendTilLogin(LoginModel.RolleAdmin);
             }
 
-            if (!_bookingRepository.Delete(id))
+            bool slettet = _bookingRepository.Delete(id);
+            if (!slettet)
             {
                 return NotFound();
             }

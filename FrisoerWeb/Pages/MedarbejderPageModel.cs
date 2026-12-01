@@ -7,22 +7,32 @@ namespace FrisoerWeb.Pages
     public abstract class MedarbejderPageModel : PageModel
     {
         // Navnet på den medarbejder der er logget ind
-        public string MedarbejderNavn =>
-            HttpContext.Session.GetString(LoginModel.SessionMedarbejderNavn) ?? "";
+        public string MedarbejderNavn
+        {
+            get
+            {
+                string? navn = HttpContext.Session.GetString(LoginModel.SessionMedarbejderNavn);
+                if (navn == null)
+                {
+                    return "";
+                }
+                return navn;
+            }
+        }
 
-        // Giver null hvis brugeren er logget ind med den rigtige rolle,
-        // ellers sendes brugeren til login med rollen valgt på forhånd
-        protected IActionResult? KontrollerAdgang(string rolle)
+        // Tjekker om brugeren er logget ind med den rigtige rolle
+        protected bool HarAdgang(string rolle)
         {
             bool loggetInd = HttpContext.Session.GetInt32(LoginModel.SessionMedarbejderId) != null;
             bool rigtigRolle = HttpContext.Session.GetString(LoginModel.SessionRolle) == rolle;
 
-            if (loggetInd && rigtigRolle)
-            {
-                return null;
-            }
+            return loggetInd && rigtigRolle;
+        }
 
-            return RedirectToPage("/Login", new { loginSom = rolle, returnUrl = (string?)null });
+        // Sender brugeren til login med rollen valgt på forhånd
+        protected IActionResult SendTilLogin(string rolle)
+        {
+            return RedirectToPage("/Login", new { loginSom = rolle });
         }
     }
 }

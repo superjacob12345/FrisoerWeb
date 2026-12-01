@@ -27,18 +27,19 @@ namespace FrisoerWeb.Pages.Admin
 
         public IActionResult OnGet()
         {
-            IActionResult? ingenAdgang = KontrollerAdgang(LoginModel.RolleAdmin);
-            if (ingenAdgang != null)
+            if (!HarAdgang(LoginModel.RolleAdmin))
             {
-                return ingenAdgang;
+                return SendTilLogin(LoginModel.RolleAdmin);
             }
 
             Frisoerer = _userRepository.GetByRolle("Frisoer");
 
-            Bookinger = _bookingRepository
-                .GetAlleAktive(FrisoerId)
-                .Select(b => new BookingVisning(b, _userRepository, _behandlingRepository))
-                .ToList();
+            // Laver hver booking om til en BookingVisning med navne i stedet for id'er
+            Bookinger = new List<BookingVisning>();
+            foreach (Booking booking in _bookingRepository.GetAlleAktive(FrisoerId))
+            {
+                Bookinger.Add(new BookingVisning(booking, _userRepository, _behandlingRepository));
+            }
 
             return Page();
         }

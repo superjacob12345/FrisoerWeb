@@ -47,19 +47,28 @@ namespace FrisoerWeb.Pages.Admin
         // Den booking der ændres (kun sat ved ændring)
         public BookingVisning? Eksisterende { get; private set; }
 
-        public bool ErAendring => Id != null;
+        // Ændrer vi en booking? (ellers opretter vi en ny)
+        public bool ErAendring
+        {
+            get { return Id != null; }
+        }
 
         // Er alt valgt, så vi kan vise ledige tider?
-        public bool AltValgt => KundeId != null && BehandlingId != null && FrisoerId != null && Dato != null;
+        public bool AltValgt
+        {
+            get { return KundeId != null && BehandlingId != null && FrisoerId != null && Dato != null; }
+        }
 
-        public DateOnly IDag => DateOnly.FromDateTime(DateTime.Now);
+        public DateOnly IDag
+        {
+            get { return DateOnly.FromDateTime(DateTime.Now); }
+        }
 
         public IActionResult OnGet()
         {
-            IActionResult? ingenAdgang = KontrollerAdgang(LoginModel.RolleAdmin);
-            if (ingenAdgang != null)
+            if (!HarAdgang(LoginModel.RolleAdmin))
             {
-                return ingenAdgang;
+                return SendTilLogin(LoginModel.RolleAdmin);
             }
 
             if (ErAendring)
@@ -70,12 +79,24 @@ namespace FrisoerWeb.Pages.Admin
                     return NotFound();
                 }
 
-                // Udfyld formularen med bookingens nuværende valg
+                // Udfylder formularen med bookingens nuværende valg (hvis admin ikke har valgt noget nyt)
                 KundeId = booking.KundeId;
-                BehandlingId ??= booking.BehandlingId;
-                FrisoerId ??= booking.FrisoerId;
-                Dato ??= booking.Dato;
-                Tid ??= booking.StartTid;
+                if (BehandlingId == null)
+                {
+                    BehandlingId = booking.BehandlingId;
+                }
+                if (FrisoerId == null)
+                {
+                    FrisoerId = booking.FrisoerId;
+                }
+                if (Dato == null)
+                {
+                    Dato = booking.Dato;
+                }
+                if (Tid == null)
+                {
+                    Tid = booking.StartTid;
+                }
             }
 
             IndlaesValg();
@@ -84,10 +105,9 @@ namespace FrisoerWeb.Pages.Admin
 
         public IActionResult OnPost()
         {
-            IActionResult? ingenAdgang = KontrollerAdgang(LoginModel.RolleAdmin);
-            if (ingenAdgang != null)
+            if (!HarAdgang(LoginModel.RolleAdmin))
             {
-                return ingenAdgang;
+                return SendTilLogin(LoginModel.RolleAdmin);
             }
 
             if (ErAendring)
@@ -102,36 +122,70 @@ namespace FrisoerWeb.Pages.Admin
                 KundeId = booking.KundeId;
             }
 
-            LoginUser? kunde = KundeId == null ? null : _userRepository.GetById(KundeId.Value);
-            Behandling? behandling = BehandlingId == null ? null : _behandlingRepository.GetById(BehandlingId.Value);
-            LoginUser? frisoer = FrisoerId == null ? null : _userRepository.GetFrisoer(FrisoerId.Value);
+            // Henter det valgte fra repositories
+            LoginUser? kunde = null;
+            if (KundeId != null)
+            {
+                kunde = _userRepository.GetById(KundeId.Value);
+            }
 
-            if (kunde == null || kunde.rolle != LoginModel.RolleKunde) ModelState.AddModelError(nameof(KundeId), "Vælg en kunde");
-            if (behandling == null) ModelState.AddModelError(nameof(BehandlingId), "Vælg en behandling");
-            if (frisoer == null) ModelState.AddModelError(nameof(FrisoerId), "Vælg en frisør");
-            if (Dato == null) ModelState.AddModelError(nameof(Dato), "Vælg en dato");
-            if (Tid == null) ModelState.AddModelError(nameof(Tid), "Vælg en tid");
+            Behandling? behandling = null;
+            if (BehandlingId != null)
+            {
+                behandling = _behandlingRepository.GetById(BehandlingId.Value);
+            }
 
-            if (!ModelState.IsValid)
+            LoginUser? frisoer = null;
+            if (FrisoerId != null)
+            {
+                frisoer = _userRepository.GetFrisoer(FrisoerId.Value);
+            }
+
+            // Tjekker at alt er valgt
+            if (kunde == null || kunde.rolle != LoginModel.RolleKunde)
+            {
+                ModelState.AddModelError(nameof(KundeId), "Vælg en kunde");
+            }
+            if (behandling == null)
+            {
+                ModelState.AddModelError(nameof(BehandlingId), "Vælg en behandling");
+            }
+            if (frisoer == null)
+            {
+                ModelState.AddModelError(nameof(FrisoerId), "Vælg en frisør");
+            }
+            if (Dato == null)
+            {
+                ModelState.AddModelError(nameof(Dato), "Vælg en dato");
+            }
+            if (Tid == null)
+            {
+                ModelState.AddModelError(nameof(Tid), "Vælg en tid");
+            }
+
+            if (!ModelState.IsValid || kunde == null || behandling == null || frisoer == null || Dato == null || Tid == null)
             {
                 IndlaesValg();
                 return Page();
             }
 
-            DateTime start = Tid!.Value;
-            DateTime slut = start.AddMinutes(behandling!.Varighed);
+            DateTime start = Tid.Value;
+            DateTime slut = start.AddMinutes(behandling.Varighed);
 
             // Tiden skal være en af de ledige tider (åbningstid, fremtid og ikke optaget)
-            List<DateTime> ledige = _bookingRepository.LedigeTider(frisoer!.userId, Dato!.Value, behandling.Varighed, DateTime.Now, Id ?? 0);
+            List<DateTime> ledige = _bookingRepository.LedigeTider(frisoer.userId, Dato.Value, behandling.Varighed, DateTime.Now, IgnorerId());
             bool ok = ledige.Contains(start);
 
             if (ok && ErAendring)
             {
-                ok = _bookingRepository.Flyt(Id!.Value, frisoer.userId, behandling.BehandlingId, start, slut);
+                // US-20: Flytter den eksisterende booking
+                ok = _bookingRepository.Flyt(Id.Value, frisoer.userId, behandling.BehandlingId, start, slut);
             }
             else if (ok)
             {
-                ok = _bookingRepository.Book(kunde!.userId, frisoer.userId, behandling.BehandlingId, start, slut) != null;
+                // US-19: Opretter en ny booking
+                Booking? ny = _bookingRepository.Book(kunde.userId, frisoer.userId, behandling.BehandlingId, start, slut);
+                ok = ny != null;
             }
 
             if (!ok)
@@ -142,16 +196,21 @@ namespace FrisoerWeb.Pages.Admin
                 return Page();
             }
 
-            TempData["Besked"] = ErAendring
-                ? $"Bookingen for {kunde!.name} er ændret."
-                : $"Bookingen for {kunde!.name} er oprettet.";
+            if (ErAendring)
+            {
+                TempData["Besked"] = "Bookingen for " + kunde.name + " er ændret.";
+            }
+            else
+            {
+                TempData["Besked"] = "Bookingen for " + kunde.name + " er oprettet.";
+            }
             return RedirectToPage("/Admin/Bookinger");
         }
 
         // Henter den booking der ændres - null hvis den ikke findes eller er aflyst
         private Booking? HentBooking()
         {
-            Booking? booking = _bookingRepository.GetById(Id!.Value);
+            Booking? booking = _bookingRepository.GetById(Id.Value);
             if (booking == null || !booking.ErAktiv)
             {
                 return null;
@@ -163,7 +222,7 @@ namespace FrisoerWeb.Pages.Admin
         // Fylder dropdowns og ledige tider ud
         private void IndlaesValg()
         {
-            Kunder = _userRepository.GetByRolle(LoginModel.RolleKunde).OrderBy(k => k.name).ToList();
+            Kunder = _userRepository.GetByRolle(LoginModel.RolleKunde);
             Behandlinger = _behandlingRepository.GetAll();
             Frisoerer = _userRepository.GetByRolle("Frisoer");
 
@@ -172,13 +231,24 @@ namespace FrisoerWeb.Pages.Admin
                 return;
             }
 
-            Behandling? behandling = _behandlingRepository.GetById(BehandlingId!.Value);
-            if (behandling == null || _userRepository.GetFrisoer(FrisoerId!.Value) == null)
+            Behandling? behandling = _behandlingRepository.GetById(BehandlingId.Value);
+            LoginUser? frisoer = _userRepository.GetFrisoer(FrisoerId.Value);
+            if (behandling == null || frisoer == null)
             {
                 return;
             }
 
-            LedigeTider = _bookingRepository.LedigeTider(FrisoerId.Value, Dato!.Value, behandling.Varighed, DateTime.Now, Id ?? 0);
+            LedigeTider = _bookingRepository.LedigeTider(frisoer.userId, Dato.Value, behandling.Varighed, DateTime.Now, IgnorerId());
+        }
+
+        // Id på bookingen der ændres, 0 hvis det er en ny booking
+        private int IgnorerId()
+        {
+            if (Id == null)
+            {
+                return 0;
+            }
+            return Id.Value;
         }
     }
 }

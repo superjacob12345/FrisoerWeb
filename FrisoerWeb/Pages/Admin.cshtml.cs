@@ -7,7 +7,12 @@ namespace FrisoerWeb.Pages
     {
         public IActionResult OnGet()
         {
-            return KontrollerAdgang(LoginModel.RolleAdmin) ?? Page();
+            if (!HarAdgang(LoginModel.RolleAdmin))
+            {
+                return SendTilLogin(LoginModel.RolleAdmin);
+            }
+
+            return Page();
         }
     }
 }

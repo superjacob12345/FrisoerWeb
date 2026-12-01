@@ -63,33 +63,32 @@ namespace FrisoerWeb.Pages
 
             LoginUser? user = _userRepository.GetByEmail(Email);
 
-            bool korrekt = user != null &&
-                _hasher.VerifyHashedPassword(user, user.password, Adgangskode)
-                != PasswordVerificationResult.Failed;
-
-            if (!korrekt)
+            if (user == null ||
+                _hasher.VerifyHashedPassword(user, user.password, Adgangskode) == PasswordVerificationResult.Failed)
             {
                 ModelState.AddModelError(string.Empty, "Forkert e-mail eller adgangskode");
                 return Page();
             }
 
             // Tjekker at brugeren har den rolle der er valgt
-            bool harAdgang = LoginSom switch
+            if (LoginSom == RolleFrisoer && !user.erFrisoer)
             {
-                RolleKunde => user!.rolle == RolleKunde,
-                RolleFrisoer => user!.erFrisoer,
-                RolleAdmin => user!.erAdmin,
-                _ => false
-            };
-
-            if (!harAdgang)
+                ModelState.AddModelError(string.Empty, "Du har ikke adgang som frisør");
+                return Page();
+            }
+            else if (LoginSom == RolleAdmin && !user.erAdmin)
             {
-                ModelState.AddModelError(string.Empty, LoginSom switch
-                {
-                    RolleFrisoer => "Du har ikke adgang som frisør",
-                    RolleAdmin => "Du har ikke adgang som administrator",
-                    _ => "Du har ikke en kundebruger"
-                });
+                ModelState.AddModelError(string.Empty, "Du har ikke adgang som administrator");
+                return Page();
+            }
+            else if (LoginSom == RolleKunde && user.rolle != RolleKunde)
+            {
+                ModelState.AddModelError(string.Empty, "Du har ikke en kundebruger");
+                return Page();
+            }
+            else if (LoginSom != RolleKunde && LoginSom != RolleFrisoer && LoginSom != RolleAdmin)
+            {
+                ModelState.AddModelError(string.Empty, "Vælg hvad du vil logge ind som");
                 return Page();
             }
 
@@ -99,7 +98,7 @@ namespace FrisoerWeb.Pages
 
             if (LoginSom == RolleKunde)
             {
-                HttpContext.Session.SetInt32(SessionKundeId, user!.userId);
+                HttpContext.Session.SetInt32(SessionKundeId, user.userId);
                 HttpContext.Session.SetString(SessionKundeNavn, user.name);
 
                 if (!string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
@@ -111,10 +110,14 @@ namespace FrisoerWeb.Pages
             }
 
             // Frisør eller admin
-            HttpContext.Session.SetInt32(SessionMedarbejderId, user!.userId);
+            HttpContext.Session.SetInt32(SessionMedarbejderId, user.userId);
             HttpContext.Session.SetString(SessionMedarbejderNavn, user.name);
 
-            return RedirectToPage(LoginSom == RolleAdmin ? "/Admin" : "/Frisoer");
+            if (LoginSom == RolleAdmin)
+            {
+                return RedirectToPage("/Admin");
+            }
+            return RedirectToPage("/Frisoer");
         }
 
         // Log ud
