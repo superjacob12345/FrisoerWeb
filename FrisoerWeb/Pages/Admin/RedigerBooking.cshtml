@@ -17,76 +17,74 @@
             </p>
         }
 
-        @* Trin 1: vælg kunde, behandling, frisør og dato *@
-        <form method="get" class="row g-3 mb-4">
-            @if (Model.ErAendring)
-            {
-                <input type="hidden" name="Id" value="@Model.Id" />
-            }
-            else
-            {
+        @* Én formular, så de valgte værdier altid kommer med, når der gemmes.
+           "Vis ledige tider" sender formularen som GET og henter tiderne igen.
+           Skifter man behandling, frisør eller dato, hentes tiderne automatisk. *@
+        <form method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row g-3 mb-4">
+                @if (Model.ErAendring)
+                {
+                    <input type="hidden" asp-for="KundeId" />
+                }
+                else
+                {
+                    <div class="col-md-6 col-lg-3">
+                        <label for="KundeId" class="form-label">Kunde</label>
+                        <select id="KundeId" name="KundeId" class="form-select" onchange="visTider(this.form)">
+                            <option value="">Vælg kunde</option>
+                            @foreach (var k in Model.Kunder)
+                            {
+                                <option value="@k.userId" selected="@(k.userId == Model.KundeId)">@k.name (@k.phoneNumber)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="KundeId" class="text-danger"></span>
+                    </div>
+                }
+
                 <div class="col-md-6 col-lg-3">
-                    <label for="KundeId" class="form-label">Kunde</label>
-                    <select id="KundeId" name="KundeId" class="form-select">
-                        <option value="">Vælg kunde</option>
-                        @foreach (var k in Model.Kunder)
+                    <label for="BehandlingId" class="form-label">Behandling</label>
+                    <select id="BehandlingId" name="BehandlingId" class="form-select" onchange="visTider(this.form)">
+                        <option value="">Vælg behandling</option>
+                        @foreach (var b in Model.Behandlinger)
                         {
-                            <option value="@k.userId" selected="@(k.userId == Model.KundeId)">@k.name (@k.phoneNumber)</option>
+                            <option value="@b.BehandlingId" selected="@(b.BehandlingId == Model.BehandlingId)">
+                                @b.Navn (@b.Varighed min)
+                            </option>
                         }
                     </select>
-                    <span asp-validation-for="KundeId" class="text-danger"></span>
+                    <span asp-validation-for="BehandlingId" class="text-danger"></span>
                 </div>
-            }
 
-            <div class="col-md-6 col-lg-3">
-                <label for="BehandlingId" class="form-label">Behandling</label>
-                <select id="BehandlingId" name="BehandlingId" class="form-select">
-                    <option value="">Vælg behandling</option>
-                    @foreach (var b in Model.Behandlinger)
-                    {
-                        <option value="@b.BehandlingId" selected="@(b.BehandlingId == Model.BehandlingId)">
-                            @b.Navn (@b.Varighed min)
-                        </option>
-                    }
-                </select>
-                <span asp-validation-for="BehandlingId" class="text-danger"></span>
+                <div class="col-md-6 col-lg-3">
+                    <label for="FrisoerId" class="form-label">Frisør</label>
+                    <select id="FrisoerId" name="FrisoerId" class="form-select" onchange="visTider(this.form)">
+                        <option value="">Vælg frisør</option>
+                        @foreach (var f in Model.Frisoerer)
+                        {
+                            <option value="@f.userId" selected="@(f.userId == Model.FrisoerId)">@f.name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="FrisoerId" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <label for="Dato" class="form-label">Dato</label>
+                    <input type="date" id="Dato" name="Dato" class="form-control" onchange="visTider(this.form)"
+                           value="@Model.Dato?.ToString("yyyy-MM-dd")" min="@Model.IDag.ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="Dato" class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" formmethod="get" class="btn btn-outline-primary">Vis ledige tider</button>
+                </div>
             </div>
 
-            <div class="col-md-6 col-lg-3">
-                <label for="FrisoerId" class="form-label">Frisør</label>
-                <select id="FrisoerId" name="FrisoerId" class="form-select">
-                    <option value="">Vælg frisør</option>
-                    @foreach (var f in Model.Frisoerer)
-                    {
-                        <option value="@f.userId" selected="@(f.userId == Model.FrisoerId)">@f.name</option>
-                    }
-                </select>
-                <span asp-validation-for="FrisoerId" class="text-danger"></span>
-            </div>
-
-            <div class="col-md-6 col-lg-3">
-                <label for="Dato" class="form-label">Dato</label>
-                <input type="date" id="Dato" name="Dato" class="form-control"
-                       value="@Model.Dato?.ToString("yyyy-MM-dd")" min="@Model.IDag.ToString("yyyy-MM-dd")" />
-                <span asp-validation-for="Dato" class="text-danger"></span>
-            </div>
-
-            <div class="col-12">
-                <button type="submit" class="btn btn-outline-primary">Vis ledige tider</button>
-            </div>
-        </form>
-
-        @* Trin 2: vælg en ledig tid og gem *@
-        @if (Model.AltValgt)
-        {
-            <h2 class="h4">Ledige tider @Model.Dato!.Value.ToString("dddd d. MMMM")</h2>
-
-            <form method="post">
-                <input type="hidden" asp-for="Id" />
-                <input type="hidden" asp-for="KundeId" />
-                <input type="hidden" asp-for="BehandlingId" />
-                <input type="hidden" asp-for="FrisoerId" />
-                <input type="hidden" name="Dato" value="@Model.Dato!.Value.ToString("yyyy-MM-dd")" />
+            @* Vælg en ledig tid og gem *@
+            @if (Model.AltValgt)
+            {
+                <h2 class="h4">Ledige tider @Model.Dato!.Value.ToString("dddd d. MMMM")</h2>
 
                 @if (Model.LedigeTider.Count == 0)
                 {
@@ -114,12 +112,18 @@
                         @(Model.ErAendring ? "Gem ændring" : "Opret booking")
                     </button>
                 }
-                <a asp-page="/Admin/Bookinger" class="btn btn-link">Fortryd</a>
-            </form>
-        }
-        else
-        {
-            <a asp-page="/Admin/Bookinger" class="btn btn-link px-0">Fortryd</a>
-        }
+            }
+            <a asp-page="/Admin/Bookinger" class="btn btn-link">Fortryd</a>
+        </form>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        // Henter de ledige tider igen, når behandling, frisør eller dato skiftes
+        function visTider(form) {
+            form.method = "get";
+            form.submit();
+        }
+    </script>
+}

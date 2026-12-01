@@ -17,6 +17,8 @@
         }
 
         @* Trin 1: vælg behandling, frisør og dato *@
+        @* Skifter man behandling, frisør eller dato, hentes de ledige tider automatisk igen,
+           så det nye valg kommer med, når der trykkes "Book tid" eller "Gem ændring" *@
         <form method="get" class="row g-3 mb-4">
             @if (Model.ErAendring)
             {
@@ -25,7 +27,7 @@
 
             <div class="col-md-4">
                 <label for="BehandlingId" class="form-label">Behandling</label>
-                <select id="BehandlingId" name="BehandlingId" class="form-select">
+                <select id="BehandlingId" name="BehandlingId" class="form-select" onchange="this.form.submit()">
                     <option value="">Vælg behandling</option>
                     @foreach (var b in Model.Behandlinger)
                     {
@@ -39,7 +41,7 @@
 
             <div class="col-md-4">
                 <label for="FrisoerId" class="form-label">Frisør</label>
-                <select id="FrisoerId" name="FrisoerId" class="form-select">
+                <select id="FrisoerId" name="FrisoerId" class="form-select" onchange="this.form.submit()">
                     <option value="">Vælg frisør</option>
                     @foreach (var f in Model.Frisoerer)
                     {
@@ -51,7 +53,7 @@
 
             <div class="col-md-4">
                 <label for="Dato" class="form-label">Dato</label>
-                <input type="date" id="Dato" name="Dato" class="form-control"
+                <input type="date" id="Dato" name="Dato" class="form-control" onchange="this.form.submit()"
                        value="@Model.Dato?.ToString("yyyy-MM-dd")" min="@Model.IDag.ToString("yyyy-MM-dd")" />
                 <span asp-validation-for="Dato" class="text-danger"></span>
             </div>
