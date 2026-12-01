@@ -4,7 +4,7 @@ using System.Text;
 
 namespace KlasseLib
 {
-    // US-8: Åbningstid for én ugedag
+    // US-8: Åbningstid for en ugedag
     public class Aabningstid
     {
         // Ugedag, fx "Mandag"
