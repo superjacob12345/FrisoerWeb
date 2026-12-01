@@ -1,4 +1,20 @@
 ﻿@page
 @model FrisoerWeb.Pages.FrisoerModel
 @{
+    ViewData["Title"] = "Frisør";
 }
+
+<div class="container mt-5">
+    <h1>Velkommen, @Model.MedarbejderNavn</h1>
+
+    <p>Du er logget ind som frisør.</p>
+
+    @if (!string.IsNullOrEmpty(Model.Frisoer?.ekspertise))
+    {
+        <p><strong>Din ekspertise:</strong> @Model.Frisoer.ekspertise</p>
+    }
+
+    <form method="post" asp-page="/Login" asp-page-handler="Logud" class="mt-4">
+        <button type="submit" class="btn btn-outline-danger">Log ud</button>
+    </form>
+</div>

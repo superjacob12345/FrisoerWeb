@@ -18,7 +18,7 @@
         // Fortæller om brugeren har adgang til admin-delen af systemet
         public bool erAdmin { get; set; } = false;
 
-        public LoginUser(int userId, string phoneNumber, string name, string email, string password, string rolle, string ekspertise, bool erFrisoer, bool erAdmin)
+        public LoginUser(int userId, string phoneNumber, string name, string email, string password, string rolle, string ekspertise, bool erFrisoer = false, bool erAdmin = false)
         {
             UserId = userId;
             PhoneNumber = phoneNumber;
@@ -27,8 +27,8 @@
             Password = password;
             Rolle = rolle;
             Ekspertise = ekspertise;
-            erFrisoer = erFrisoer;
-            erAdmin = erAdmin;
+            this.erFrisoer = erFrisoer;
+            this.erAdmin = erAdmin;
         }
 
         public int userId

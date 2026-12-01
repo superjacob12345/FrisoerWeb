@@ -22,6 +22,21 @@
             <input type="hidden" asp-for="ReturnUrl" />
 
             <div class="mb-3">
+                <label class="form-label d-block">Log ind som</label>
+                <div class="btn-group" role="group">
+                    <input type="radio" class="btn-check" asp-for="LoginSom" value="@LoginModel.RolleKunde" id="somKunde" />
+                    <label class="btn btn-outline-primary" for="somKunde">Kunde</label>
+
+                    <input type="radio" class="btn-check" asp-for="LoginSom" value="@LoginModel.RolleFrisoer" id="somFrisoer" />
+                    <label class="btn btn-outline-primary" for="somFrisoer">Frisør</label>
+
+                    <input type="radio" class="btn-check" asp-for="LoginSom" value="@LoginModel.RolleAdmin" id="somAdmin" />
+                    <label class="btn btn-outline-primary" for="somAdmin">Admin</label>
+                </div>
+                <span asp-validation-for="LoginSom" class="text-danger d-block"></span>
+            </div>
+
+            <div class="mb-3">
                 <label asp-for="Email" class="form-label">E-mail</label>
                 <input asp-for="Email" class="form-control" />
                 <span asp-validation-for="Email" class="text-danger"></span>

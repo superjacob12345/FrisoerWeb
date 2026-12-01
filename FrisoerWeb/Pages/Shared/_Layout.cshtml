@@ -39,8 +39,29 @@
                     </ul>
                     @{
                         var kundeNavn = Context.Session.GetString(FrisoerWeb.Pages.LoginModel.SessionKundeNavn);
+                        var medarbejderNavn = Context.Session.GetString(FrisoerWeb.Pages.LoginModel.SessionMedarbejderNavn);
+                        var rolle = Context.Session.GetString(FrisoerWeb.Pages.LoginModel.SessionRolle);
                     }
-                    @if (kundeNavn != null)
+                    @if (medarbejderNavn != null)
+                    {
+                        <ul class="navbar-nav">
+                            <li class="nav-item">
+                                @if (rolle == FrisoerWeb.Pages.LoginModel.RolleAdmin)
+                                {
+                                    <a class="nav-link text-dark" asp-page="/Admin">Administration</a>
+                                }
+                                else
+                                {
+                                    <a class="nav-link text-dark" asp-page="/Frisoer">Frisørside</a>
+                                }
+                            </li>
+                        </ul>
+                        <span class="navbar-text me-3">Logget ind som <strong>@medarbejderNavn</strong> (@(rolle == FrisoerWeb.Pages.LoginModel.RolleAdmin ? "admin" : "frisør"))</span>
+                        <form method="post" asp-page="/Login" asp-page-handler="Logud" class="d-inline">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Log ud</button>
+                        </form>
+                    }
+                    else if (kundeNavn != null)
                     {
                         <ul class="navbar-nav">
                             <li class="nav-item">
