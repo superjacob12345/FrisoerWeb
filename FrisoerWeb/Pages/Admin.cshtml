@@ -26,8 +26,7 @@
                     <p class="card-text">
                         Se og administrer salonens kunder.
                     </p>
-                    <a asp-page="/Admin/Kunder"
-                       class="btn btn-primary">
+                    <a asp-page="/Admin/Kunder" class="btn btn-primary">
                         Administrer kunder
                     </a>
                 </div>
@@ -42,8 +41,7 @@
                     <p class="card-text">
                         Få overblik over kundernes bookinger.
                     </p>
-                    <a asp-page="/Admin/Bookinger"
-                       class="btn btn-primary">
+                    <a asp-page="/Admin/Bookinger" class="btn btn-primary">
                         Se bookinger
                     </a>
                 </div>
@@ -98,6 +96,8 @@
                     <p class="card-text">
                         Opret, ændr eller slet salonens frisører.
                     </p>
+                    <a asp-page="/Admin/HaarProdukter" class="btn btn-primary">
+                        Administrer produkter
                     <a asp-page="/Admin/OpretFrisoer"
                        class="btn btn-primary">
                         Opret frisør
@@ -110,11 +110,25 @@
             </div>
         </div>
 
+        <!-- Åbningstider -->
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Åbningstider</h5>
+                    <p class="card-text">
+                        Ændre salonens åbningstid og lukketid.
+                    </p>
+                    <a href="/Admin/Aabningstid" class="btn btn-primary">
+                        Ændre åbningstider
+                    </a>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <div class="mt-4">
-        <form method="post" asp-page="/Login"
-              asp-page-handler="Logud">
+        <form method="post" asp-page="/Login" asp-page-handler="Logud">
             <button type="submit" class="btn btn-outline-danger">
                 Log ud
             </button>

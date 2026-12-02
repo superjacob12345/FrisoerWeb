@@ -1,0 +1,49 @@
+﻿@page
+@model FrisoerWeb.Pages.Admin.AabningstiderModel
+
+@{
+    ViewData["Title"] = "Ændre åbningstider";
+}
+
+<div class="container mt-5">
+
+    <h1>Ændre åbningstider</h1>
+
+    <p>Her kan du ændre Frisørkælderens åbningstider.</p>
+
+    <form method="post">
+
+        <div asp-validation-summary="All"
+             class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Aabner" class="form-label">
+                Åbner kl.
+            </label>
+
+            <input asp-for="Aabner"
+                   type="time"
+                   class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Lukker" class="form-label">
+                Lukker kl.
+            </label>
+
+            <input asp-for="Lukker"
+                   type="time"
+                   class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Gem åbningstider
+        </button>
+
+    </form>
+
+    @if (!string.IsNullOrEmpty(Model.Besked))
+    {
+        <p class="text-success mt-3">@Model.Besked</p>
+    }
+</div>
