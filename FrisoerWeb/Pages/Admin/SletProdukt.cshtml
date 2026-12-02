@@ -1,0 +1,31 @@
+@page "{id:int}"
+@model FrisoerWeb.Pages.Admin.SletProduktModel
+@{
+    ViewData["Title"] = "Slet produkt";
+    var p = Model.Produkt!;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1>Slet produkt</h1>
+
+        <div class="alert alert-warning">
+            <strong>Er du sikker?</strong> Produktet bliver slettet og vises ikke længere på hjemmesiden.
+        </div>
+
+        @* Viser hvilket produkt der slettes *@
+        <dl class="row">
+            <dt class="col-sm-4">Produkt</dt>
+            <dd class="col-sm-8">@p.ProduktNavn</dd>
+            <dt class="col-sm-4">Beskrivelse</dt>
+            <dd class="col-sm-8">@p.Beskrivelse</dd>
+            <dt class="col-sm-4">Pris</dt>
+            <dd class="col-sm-8">@p.ProduktPris kr.</dd>
+        </dl>
+
+        <form method="post">
+            <button type="submit" class="btn btn-danger">Ja, slet</button>
+            <a asp-page="/HaarProdukter" class="btn btn-link">Nej, fortryd</a>
+        </form>
+    </div>
+</div>

@@ -85,6 +85,17 @@ builder.Services.AddSingleton(_ =>
     return behandlinger;
 });
 
+// US-26: Repository med hårprodukter og testdata
+builder.Services.AddSingleton(_ =>
+{
+    HaarproduktRepository produkter = new HaarproduktRepository();
+    produkter.Add(new Haarprodukter(1, "Shampoo", "Skånsom shampoo, der renser håret og efterlader det friskt.", 149, 10, "/images/Shampoo.jpg"));
+    produkter.Add(new Haarprodukter(2, "Conditioner", "Giver håret fugt, pleje og gør det lettere at rede ud.", 159, 10, "/images/balsam.jpg"));
+    produkter.Add(new Haarprodukter(3, "Hårvoks", "Giver hold og mulighed for at forme frisuren.", 129, 10, "/images/voks.jpg"));
+    produkter.Add(new Haarprodukter(4, "Hårolie", "Plejer håret og giver en blød og glansfuld finish.", 179, 10, "/images/olie.jpg"));
+    return produkter;
+});
+
 // US-8: Salonens informationer
 builder.Services.AddSingleton(_ =>
 {

@@ -1,0 +1,37 @@
+@page
+@model FrisoerWeb.Pages.Admin.RedigerProduktModel
+@{
+    ViewData["Title"] = "Ændr produkt";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1>Ændr produkt</h1>
+
+        <form method="post" novalidate>
+            @* Husker hvilket produkt der ændres *@
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="Navn" class="form-label">Navn</label>
+                <input asp-for="Navn" class="form-control" />
+                <span asp-validation-for="Navn" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Beskrivelse" class="form-label">Beskrivelse</label>
+                <textarea asp-for="Beskrivelse" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Beskrivelse" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Pris" class="form-label">Pris (kr.)</label>
+                <input asp-for="Pris" class="form-control" />
+                <span asp-validation-for="Pris" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Gem ændringer</button>
+            <a asp-page="/HaarProdukter" class="btn btn-link">Fortryd</a>
+        </form>
+    </div>
+</div>

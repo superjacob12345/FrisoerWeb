@@ -19,6 +19,23 @@ namespace KlasseLib.Repositories
             return _items.Find(x => x.ProduktID == id);
         }
 
+        // Giver det næste ledige id
+        public int NaesteId()
+        {
+            int hoejesteId = 0;
+
+            // Finder det højeste id i listen
+            foreach (Haarprodukter p in _items)
+            {
+                if (p.ProduktID > hoejesteId)
+                {
+                    hoejesteId = p.ProduktID;
+                }
+            }
+
+            return hoejesteId + 1;
+        }
+
         // Tilføjer en ny - kaster fejl hvis id allerede findes
         public void Add(Haarprodukter item)
         {

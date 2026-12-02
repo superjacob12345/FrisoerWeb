@@ -19,71 +19,53 @@
 
         <h2>Vores udvalg</h2>
 
+        @* Viser en besked når admin har oprettet, ændret eller slettet et produkt *@
+        @if (TempData["Besked"] is string besked)
+        {
+            <div class="alert alert-success">@besked</div>
+        }
+
+        @* Kun admin kan oprette produkter *@
+        @if (Model.ErAdmin)
+        {
+            <p class="text-center">
+                <a asp-page="/Admin/OpretProdukt" class="btn btn-primary">Opret produkt</a>
+            </p>
+        }
+
+        @if (Model.Produkter.Count == 0)
+        {
+            <p class="text-center">Der er ingen produkter endnu.</p>
+        }
+
         <div class="products-grid">
 
-            <!-- Shampoo -->
-            <div class="product-card">
-                <img src="/images/Shampoo.jpg"
-                     alt="Shampoo"
-                     class="product-image" />
+            @* Laver et kort for hvert produkt *@
+            @foreach (var p in Model.Produkter)
+            {
+                <div class="product-card">
+                    @* Nye produkter har ikke et billede *@
+                    @if (p.Billede != "")
+                    {
+                        <img src="@p.Billede"
+                             alt="@p.ProduktNavn"
+                             class="product-image" />
+                    }
 
-                <div class="product-content">
-                    <h3>Shampoo</h3>
-                    <p>
-                        Skånsom shampoo, der renser håret
-                        og efterlader det friskt.
-                    </p>
-                    <p class="product-price">Pris: 149 kr.</p>
+                    <div class="product-content">
+                        <h3>@p.ProduktNavn</h3>
+                        <p>@p.Beskrivelse</p>
+                        <p class="product-price">Pris: @p.ProduktPris kr.</p>
+
+                        @* Kun admin kan se knapperne *@
+                        @if (Model.ErAdmin)
+                        {
+                            <a asp-page="/Admin/RedigerProdukt" asp-route-id="@p.ProduktID" class="btn btn-sm btn-outline-primary">Ændr</a>
+                            <a asp-page="/Admin/SletProdukt" asp-route-id="@p.ProduktID" class="btn btn-sm btn-outline-danger">Slet</a>
+                        }
+                    </div>
                 </div>
-            </div>
-
-            <!-- Conditioner -->
-            <div class="product-card">
-                <img src="/images/balsam.jpg"
-                     alt="Conditioner"
-                     class="product-image" />
-
-                <div class="product-content">
-                    <h3>Conditioner</h3>
-                    <p>
-                        Giver håret fugt, pleje og gør det
-                        lettere at rede ud.
-                    </p>
-                    <p class="product-price">Pris: 159 kr.</p>
-                </div>
-            </div>
-
-            <!-- Hårvoks -->
-            <div class="product-card">
-                <img src="/images/voks.jpg"
-                     alt="Hårvoks"
-                     class="product-image" />
-
-                <div class="product-content">
-                    <h3>Hårvoks</h3>
-                    <p>
-                        Giver hold og mulighed for at
-                        forme frisuren.
-                    </p>
-                    <p class="product-price">Pris: 129 kr.</p>
-                </div>
-            </div>
-
-            <!-- Hårolie -->
-            <div class="product-card">
-                <img src="/images/olie.jpg"
-                     alt="Hårolie"
-                     class="product-image" />
-
-                <div class="product-content">
-                    <h3>Hårolie</h3>
-                    <p>
-                        Plejer håret og giver en blød
-                        og glansfuld finish.
-                    </p>
-                    <p class="product-price">Pris: 179 kr.</p>
-                </div>
-            </div>
+            }
 
         </div>
     </section>
