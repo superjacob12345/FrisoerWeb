@@ -9,7 +9,7 @@
 
     <p>Du er logget ind som frisør.</p>
 
-    @if (!string.IsNullOrEmpty(Model.Frisoer?.ekspertise))
+    @if (Model.Frisoer != null && !string.IsNullOrEmpty(Model.Frisoer.ekspertise))
     {
         <p><strong>Din ekspertise:</strong> @Model.Frisoer.ekspertise</p>
     }

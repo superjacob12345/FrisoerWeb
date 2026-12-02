@@ -7,6 +7,15 @@ namespace KlasseLib.Repositories
     {
         private readonly List<Haarprodukter> _items = new List<Haarprodukter>();
 
+        // US-26: Opretter repositoriet med salonens produkter som testdata
+        public HaarproduktRepository()
+        {
+            Add(new Haarprodukter(1, "Shampoo", "Skånsom shampoo, der renser håret og efterlader det friskt.", 149, 10, "/images/Shampoo.jpg"));
+            Add(new Haarprodukter(2, "Conditioner", "Giver håret fugt, pleje og gør det lettere at rede ud.", 159, 10, "/images/balsam.jpg"));
+            Add(new Haarprodukter(3, "Hårvoks", "Giver hold og mulighed for at forme frisuren.", 129, 10, "/images/voks.jpg"));
+            Add(new Haarprodukter(4, "Hårolie", "Plejer håret og giver en blød og glansfuld finish.", 179, 10, "/images/olie.jpg"));
+        }
+
         // Henter alle
         public List<Haarprodukter> GetAll()
         {

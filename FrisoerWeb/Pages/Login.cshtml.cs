@@ -47,9 +47,6 @@ namespace FrisoerWeb.Pages
         [Required(ErrorMessage = "Vælg hvad du vil logge ind som")]
         public string LoginSom { get; set; } = RolleKunde;
 
-        [BindProperty(SupportsGet = true)]
-        public string? ReturnUrl { get; set; }
-
         public void OnGet()
         {
         }
@@ -101,11 +98,7 @@ namespace FrisoerWeb.Pages
                 HttpContext.Session.SetInt32(SessionKundeId, user.userId);
                 HttpContext.Session.SetString(SessionKundeNavn, user.name);
 
-                if (!string.IsNullOrEmpty(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))
-                {
-                    return LocalRedirect(ReturnUrl);
-                }
-
+                // Kunden sendes altid til forsiden efter login
                 return RedirectToPage("/Index");
             }
 
