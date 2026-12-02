@@ -28,6 +28,23 @@ namespace KlasseLib.Repositories
             return _items.Find(x => x.BehandlingId == id);
         }
 
+        // Giver det næste ledige id
+        public int NaesteId()
+        {
+            int hoejesteId = 0;
+
+            // Finder det højeste id i listen
+            foreach (Behandling b in _items)
+            {
+                if (b.BehandlingId > hoejesteId)
+                {
+                    hoejesteId = b.BehandlingId;
+                }
+            }
+
+            return hoejesteId + 1;
+        }
+
         // Tilføjer en ny - kaster fejl hvis id allerede findes
         public void Add(Behandling item)
         {

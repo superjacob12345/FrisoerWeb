@@ -20,6 +20,12 @@ namespace FrisoerWeb.Pages
         // fx ændre en behandling fra børneklipning til herreklipning.
         public List<Behandling> Behandlinger { get; private set; } = new List<Behandling>();
 
+        // Er brugeren logget ind som admin, så vises knappen Ændr
+        public bool ErAdmin
+        {
+            get { return HttpContext.Session.GetString(LoginModel.SessionRolle) == LoginModel.RolleAdmin; }
+        }
+
         public void OnGet()
         {
             Behandlinger = _behandlingRepository.GetAll();

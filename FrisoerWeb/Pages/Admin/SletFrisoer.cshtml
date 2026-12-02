@@ -1,0 +1,39 @@
+@page "{id:int}"
+@model FrisoerWeb.Pages.Admin.SletFrisoerModel
+@{
+    ViewData["Title"] = "Slet frisør";
+    var f = Model.Frisoer!;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1>Slet frisør</h1>
+
+        @* En frisør som også er admin kan ikke slettes *@
+        @if (f.erAdmin)
+        {
+            <div class="alert alert-danger">
+                <strong>@f.name</strong> er også admin og kan derfor ikke slettes.
+            </div>
+            <a asp-page="/Frisoerer" class="btn btn-link px-0">Tilbage</a>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                <strong>Er du sikker?</strong> Frisøren bliver slettet og kan ikke længere logge ind eller bookes.
+            </div>
+
+            <dl class="row">
+                <dt class="col-sm-4">Frisør</dt>
+                <dd class="col-sm-8">@f.name</dd>
+                <dt class="col-sm-4">Ekspertise</dt>
+                <dd class="col-sm-8">@f.ekspertise</dd>
+            </dl>
+
+            <form method="post">
+                <button type="submit" class="btn btn-danger">Ja, slet</button>
+                <a asp-page="/Frisoerer" class="btn btn-link">Nej, fortryd</a>
+            </form>
+        }
+    </div>
+</div>

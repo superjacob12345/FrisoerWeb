@@ -1,0 +1,34 @@
+@page
+@model FrisoerWeb.Pages.Admin.OpretBehandlingModel
+@{
+    ViewData["Title"] = "Opret behandling";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1>Opret behandling</h1>
+
+        <form method="post" novalidate>
+            <div class="mb-3">
+                <label asp-for="Navn" class="form-label">Navn</label>
+                <input asp-for="Navn" class="form-control" />
+                <span asp-validation-for="Navn" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Pris" class="form-label">Pris (kr.)</label>
+                <input asp-for="Pris" class="form-control" />
+                <span asp-validation-for="Pris" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Varighed" class="form-label">Varighed (minutter)</label>
+                <input asp-for="Varighed" class="form-control" />
+                <span asp-validation-for="Varighed" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Opret behandling</button>
+            <a asp-page="/Admin" class="btn btn-link">Tilbage</a>
+        </form>
+    </div>
+</div>

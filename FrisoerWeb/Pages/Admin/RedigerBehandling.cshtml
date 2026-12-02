@@ -1,0 +1,37 @@
+@page
+@model FrisoerWeb.Pages.Admin.RedigerBehandlingModel
+@{
+    ViewData["Title"] = "Ændr behandling";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1>Ændr behandling</h1>
+
+        <form method="post" novalidate>
+            @* Husker hvilken behandling der ændres *@
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="Navn" class="form-label">Navn</label>
+                <input asp-for="Navn" class="form-control" />
+                <span asp-validation-for="Navn" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Pris" class="form-label">Pris (kr.)</label>
+                <input asp-for="Pris" class="form-control" />
+                <span asp-validation-for="Pris" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Varighed" class="form-label">Varighed (minutter)</label>
+                <input asp-for="Varighed" class="form-control" />
+                <span asp-validation-for="Varighed" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Gem ændringer</button>
+            <a asp-page="/Behandlinger" class="btn btn-link">Fortryd</a>
+        </form>
+    </div>
+</div>
