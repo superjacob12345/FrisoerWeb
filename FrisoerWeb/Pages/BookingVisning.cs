@@ -14,9 +14,39 @@ namespace FrisoerWeb.Pages
         public BookingVisning(Booking booking, UserRepository users, BehandlingRepository behandlinger)
         {
             Booking = booking;
-            KundeNavn = users.GetById(booking.KundeId)?.name ?? "Ukendt kunde";
-            FrisoerNavn = users.GetFrisoer(booking.FrisoerId)?.name ?? "Ukendt frisør";
-            BehandlingNavn = behandlinger.GetById(booking.BehandlingId)?.Navn ?? "Ukendt behandling";
+
+            // Finder kundens navn
+            LoginUser? kunde = users.GetById(booking.KundeId);
+            if (kunde == null)
+            {
+                KundeNavn = "Ukendt kunde";
+            }
+            else
+            {
+                KundeNavn = kunde.name;
+            }
+
+            // Finder frisørens navn
+            LoginUser? frisoer = users.GetFrisoer(booking.FrisoerId);
+            if (frisoer == null)
+            {
+                FrisoerNavn = "Ukendt frisør";
+            }
+            else
+            {
+                FrisoerNavn = frisoer.name;
+            }
+
+            // Finder behandlingens navn
+            Behandling? behandling = behandlinger.GetById(booking.BehandlingId);
+            if (behandling == null)
+            {
+                BehandlingNavn = "Ukendt behandling";
+            }
+            else
+            {
+                BehandlingNavn = behandling.Navn;
+            }
         }
     }
 }

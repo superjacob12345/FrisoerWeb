@@ -176,7 +176,7 @@ namespace FrisoerWeb.Pages.Admin
             List<DateTime> ledige = _bookingRepository.LedigeTider(frisoer.userId, Dato.Value, behandling.Varighed, DateTime.Now, IgnorerId());
             bool ok = ledige.Contains(start);
 
-            if (ok && ErAendring)
+            if (ok && Id != null)
             {
                 // US-20: Flytter den eksisterende booking
                 ok = _bookingRepository.Flyt(Id.Value, frisoer.userId, behandling.BehandlingId, start, slut);
@@ -210,6 +210,11 @@ namespace FrisoerWeb.Pages.Admin
         // Henter den booking der ændres - null hvis den ikke findes eller er aflyst
         private Booking? HentBooking()
         {
+            if (Id == null)
+            {
+                return null;
+            }
+
             Booking? booking = _bookingRepository.GetById(Id.Value);
             if (booking == null || !booking.ErAktiv)
             {
@@ -226,7 +231,8 @@ namespace FrisoerWeb.Pages.Admin
             Behandlinger = _behandlingRepository.GetAll();
             Frisoerer = _userRepository.GetByRolle("Frisoer");
 
-            if (!AltValgt)
+            // Tider kan først vises, når kunde, behandling, frisør og dato er valgt
+            if (KundeId == null || BehandlingId == null || FrisoerId == null || Dato == null)
             {
                 return;
             }

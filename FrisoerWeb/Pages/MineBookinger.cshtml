@@ -6,9 +6,9 @@
 
 <h1>Mine bookinger</h1>
 
-@if (TempData["Besked"] is string besked)
+@if (TempData["Besked"] != null)
 {
-    <div class="alert alert-success">@besked</div>
+    <div class="alert alert-success">@TempData["Besked"]</div>
 }
 
 @if (Model.Bookinger.Count == 0)

@@ -15,6 +15,9 @@ namespace FrisoerWeb.Pages
             _behandlingRepository = behandlingRepository;
         }
 
+        // private set gør, at kun denne klasse kan erstatte hele listen.
+        // Andre klasser kan stadig læse listen og ændre dens indhold,
+        // fx ændre en behandling fra børneklipning til herreklipning.
         public List<Behandling> Behandlinger { get; private set; } = new List<Behandling>();
 
         public void OnGet()
