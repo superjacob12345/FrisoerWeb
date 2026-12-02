@@ -7,15 +7,6 @@ namespace KlasseLib.Repositories
     {
         private readonly List<Behandling> _items = new List<Behandling>();
 
-        // Opretter repositoriet med salonens behandlinger som testdata
-        public BehandlingRepository()
-        {
-            Add(new Behandling(1, "Herreklip", 250, 30));
-            Add(new Behandling(2, "Dameklip", 450, 60));
-            Add(new Behandling(3, "Børneklip", 200, 30));
-            Add(new Behandling(4, "Farvning", 800, 90));
-        }
-
         // Henter alle
         public List<Behandling> GetAll()
         {

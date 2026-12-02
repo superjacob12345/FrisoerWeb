@@ -12,10 +12,10 @@ namespace FrisoerWeb.Pages
             get { return HttpContext.Session.GetInt32(LoginModel.SessionKundeId); }
         }
 
-        // Sender brugeren til login-siden
+        // Sender brugeren til login og bagefter tilbage til den side de var på
         protected IActionResult TilLogin()
         {
-            return RedirectToPage("/Login");
+            return RedirectToPage("/Login", new { returnUrl = Request.Path + Request.QueryString });
         }
     }
 }

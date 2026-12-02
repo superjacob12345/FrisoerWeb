@@ -1,4 +1,3 @@
-using KlasseLib;
 using KlasseLib.Repositories;
 using Microsoft.AspNetCore.Mvc;
 
@@ -28,12 +27,10 @@ namespace FrisoerWeb.Pages
             }
 
             // Kun kundens egne, kommende bookinger - sorteret efter dato og tid
-            // Laver hver booking om til en BookingVisning med navne i stedet for id'er
-            Bookinger = new List<BookingVisning>();
-            foreach (Booking booking in _bookingRepository.GetKommendeForKunde(KundeId.Value, DateTime.Now))
-            {
-                Bookinger.Add(new BookingVisning(booking, _userRepository, _behandlingRepository));
-            }
+            Bookinger = _bookingRepository
+                .GetKommendeForKunde(KundeId.Value, DateTime.Now)
+                .Select(b => new BookingVisning(b, _userRepository, _behandlingRepository))
+                .ToList();
 
             return Page();
         }

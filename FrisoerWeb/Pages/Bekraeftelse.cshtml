@@ -2,42 +2,30 @@
 @model BekraeftelseModel
 @{
     ViewData["Title"] = "Bekræftelse";
+    var v = Model.Visning!;
 }
 
-@* Visning er sat i OnGet - ellers vises intet *@
-@if (Model.Visning != null)
-{
-    var v = Model.Visning;
-
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="alert alert-success">
-                @if (TempData["Besked"] != null)
-                {
-                    <h1 class="h4 mb-0">@TempData["Besked"]</h1>
-                }
-                else
-                {
-                    <h1 class="h4 mb-0">Din booking</h1>
-                }
-            </div>
-
-            <dl class="row">
-                <dt class="col-4">Dato</dt>
-                <dd class="col-8">@v.Booking.StartTid.ToString("dddd d. MMMM yyyy")</dd>
-
-                <dt class="col-4">Tid</dt>
-                <dd class="col-8">@v.Booking.StartTid.ToString("HH:mm") - @v.Booking.SlutTid.ToString("HH:mm")</dd>
-
-                <dt class="col-4">Frisør</dt>
-                <dd class="col-8">@v.FrisoerNavn</dd>
-
-                <dt class="col-4">Behandling</dt>
-                <dd class="col-8">@v.BehandlingNavn</dd>
-            </dl>
-
-            <a asp-page="/MineBookinger" class="btn btn-primary">Se mine bookinger</a>
-            <a asp-page="/Booking" class="btn btn-link">Book en tid mere</a>
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="alert alert-success">
+            <h1 class="h4 mb-0">@(TempData["Besked"] as string ?? "Din booking")</h1>
         </div>
+
+        <dl class="row">
+            <dt class="col-4">Dato</dt>
+            <dd class="col-8">@v.Booking.StartTid.ToString("dddd d. MMMM yyyy")</dd>
+
+            <dt class="col-4">Tid</dt>
+            <dd class="col-8">@v.Booking.StartTid.ToString("HH:mm") - @v.Booking.SlutTid.ToString("HH:mm")</dd>
+
+            <dt class="col-4">Frisør</dt>
+            <dd class="col-8">@v.FrisoerNavn</dd>
+
+            <dt class="col-4">Behandling</dt>
+            <dd class="col-8">@v.BehandlingNavn</dd>
+        </dl>
+
+        <a asp-page="/MineBookinger" class="btn btn-primary">Se mine bookinger</a>
+        <a asp-page="/Booking" class="btn btn-link">Book en tid mere</a>
     </div>
-}
+</div>

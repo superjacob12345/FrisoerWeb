@@ -17,7 +17,8 @@
         }
 
         @* Trin 1: vælg behandling, frisør og dato *@
-        @* Skifter man behandling, frisør eller dato, skal man trykke "Vis ledige tider" igen *@
+        @* Skifter man behandling, frisør eller dato, hentes de ledige tider automatisk igen,
+           så det nye valg kommer med, når der trykkes "Book tid" eller "Gem ændring" *@
         <form method="get" class="row g-3 mb-4">
             @if (Model.ErAendring)
             {
@@ -26,7 +27,7 @@
 
             <div class="col-md-4">
                 <label for="BehandlingId" class="form-label">Behandling</label>
-                <select id="BehandlingId" name="BehandlingId" class="form-select">
+                <select id="BehandlingId" name="BehandlingId" class="form-select" onchange="this.form.submit()">
                     <option value="">Vælg behandling</option>
                     @foreach (var b in Model.Behandlinger)
                     {
@@ -40,7 +41,7 @@
 
             <div class="col-md-4">
                 <label for="FrisoerId" class="form-label">Frisør</label>
-                <select id="FrisoerId" name="FrisoerId" class="form-select">
+                <select id="FrisoerId" name="FrisoerId" class="form-select" onchange="this.form.submit()">
                     <option value="">Vælg frisør</option>
                     @foreach (var f in Model.Frisoerer)
                     {
@@ -52,8 +53,8 @@
 
             <div class="col-md-4">
                 <label for="Dato" class="form-label">Dato</label>
-                <input type="date" id="Dato" name="Dato" class="form-control"
-                       value="@(Model.Dato == null ? "" : Model.Dato.Value.ToString("yyyy-MM-dd"))" min="@Model.IDag.ToString("yyyy-MM-dd")" />
+                <input type="date" id="Dato" name="Dato" class="form-control" onchange="this.form.submit()"
+                       value="@Model.Dato?.ToString("yyyy-MM-dd")" min="@Model.IDag.ToString("yyyy-MM-dd")" />
                 <span asp-validation-for="Dato" class="text-danger"></span>
             </div>
 
@@ -63,9 +64,9 @@
         </form>
 
         @* Trin 2: vælg en ledig tid og book *@
-        @if (Model.AltValgt && Model.Dato != null)
+        @if (Model.AltValgt)
         {
-            <h2 class="h4">Ledige tider @Model.Dato.Value.ToString("dddd d. MMMM")</h2>
+            <h2 class="h4">Ledige tider @Model.Dato!.Value.ToString("dddd d. MMMM")</h2>
 
             @if (Model.LedigeTider.Count == 0)
             {
@@ -78,7 +79,7 @@
                 <form method="post">
                     <input type="hidden" asp-for="BehandlingId" />
                     <input type="hidden" asp-for="FrisoerId" />
-                    <input type="hidden" name="Dato" value="@Model.Dato.Value.ToString("yyyy-MM-dd")" />
+                    <input type="hidden" name="Dato" value="@Model.Dato!.Value.ToString("yyyy-MM-dd")" />
                     <input type="hidden" asp-for="AendrId" />
 
                     <div class="d-flex flex-wrap gap-2 mb-3">

@@ -29,21 +29,6 @@ namespace KlasseLib
 
         public List<Aabningstid> Aabningstider { get; set; }
 
-        // Opretter Frisørkælderens oplysninger. Bruges af AddSingleton<Salon>() i Program.cs
-        public Salon()
-        {
-            Adresse = "Byvej 4, 3600 Frederikssund";
-            Telefon = "60 60 84 63";
-            Aabningstider = new List<Aabningstid>();
-            Aabningstider.Add(new Aabningstid("Mandag", "09–17"));
-            Aabningstider.Add(new Aabningstid("Tirsdag", "09–19"));
-            Aabningstider.Add(new Aabningstid("Onsdag", "09–17"));
-            Aabningstider.Add(new Aabningstid("Torsdag", "09–19"));
-            Aabningstider.Add(new Aabningstid("Fredag", "09–15"));
-            Aabningstider.Add(new Aabningstid("Lørdag", "Lukket"));
-            Aabningstider.Add(new Aabningstid("Søndag", "Lukket"));
-        }
-
         public Salon(string adresse, string telefon)
         {
             Adresse = adresse;

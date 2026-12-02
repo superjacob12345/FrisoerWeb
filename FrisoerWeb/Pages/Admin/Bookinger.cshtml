@@ -6,9 +6,9 @@
 
 <h1>Alle bookinger</h1>
 
-@if (TempData["Besked"] != null)
+@if (TempData["Besked"] is string besked)
 {
-    <div class="alert alert-success">@TempData["Besked"]</div>
+    <div class="alert alert-success">@besked</div>
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
@@ -16,7 +16,7 @@
     <form method="get" class="d-flex gap-2 align-items-end">
         <div>
             <label for="FrisoerId" class="form-label">Frisør</label>
-            <select id="FrisoerId" name="FrisoerId" class="form-select">
+            <select id="FrisoerId" name="FrisoerId" class="form-select" onchange="this.form.submit()">
                 <option value="">Alle frisører</option>
                 @foreach (var f in Model.Frisoerer)
                 {
@@ -24,7 +24,7 @@
                 }
             </select>
         </div>
-        <button type="submit" class="btn btn-outline-primary">Vis</button>
+        <noscript><button type="submit" class="btn btn-outline-primary">Vis</button></noscript>
     </form>
 
     <a asp-page="/Admin/RedigerBooking" class="btn btn-primary">Opret booking</a>

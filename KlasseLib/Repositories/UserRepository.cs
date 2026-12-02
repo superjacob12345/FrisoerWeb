@@ -1,5 +1,4 @@
 ﻿using System;
-using Microsoft.AspNetCore.Identity;
 
 namespace KlasseLib.Repositories
 {
@@ -7,36 +6,6 @@ namespace KlasseLib.Repositories
     public class UserRepository
     {
         private readonly List<LoginUser> _items = new List<LoginUser>();
-
-        // Opretter repositoriet med testfrisører og en testkunde
-        public UserRepository()
-        {
-            PasswordHasher<LoginUser> hasher = new PasswordHasher<LoginUser>();
-
-            // Dorthe har adgang til både frisør og administration
-            LoginUser dorthe = new LoginUser(1, "11111111", "Dorthe", "dorthe@frisoer.dk", "", "Frisoer", "Dameklip og farvning");
-            dorthe.erFrisoer = true;
-            dorthe.erAdmin = true;
-            dorthe.password = hasher.HashPassword(dorthe, "Frisoer123!");
-            Add(dorthe);
-
-            // Mikkel har kun adgang til frisørdelen
-            LoginUser mikkel = new LoginUser(2, "22222222", "Mikkel", "mikkel@frisoer.dk", "", "Frisoer", "Herreklip og skæg");
-            mikkel.erFrisoer = true;
-            mikkel.password = hasher.HashPassword(mikkel, "Frisoer123!");
-            Add(mikkel);
-
-            // Maaz har kun adgang til frisørdelen
-            LoginUser maaz = new LoginUser(3, "33333333", "Maaz", "Maaz@frisoer.dk", "", "Frisoer", "Striber og hårkur");
-            maaz.erFrisoer = true;
-            maaz.password = hasher.HashPassword(maaz, "Frisoer123!");
-            Add(maaz);
-
-            // Testkunde
-            LoginUser kunde = new LoginUser(4, "44444444", "Karen Jensen", "kunde@test.dk", "", "Kunde", "");
-            kunde.password = hasher.HashPassword(kunde, "Kunde123!");
-            Add(kunde);
-        }
 
         // Henter alle
         public List<LoginUser> GetAll()
@@ -52,26 +21,26 @@ namespace KlasseLib.Repositories
         // Tjekker om en e-mail allerede er i brug (store/små bogstaver er ligegyldige)
         public bool EmailFindes(string email)
         {
-            return _items.Exists(x => x.email.Trim().ToLower() == email.Trim().ToLower());
+            return _items.Exists(x => string.Equals(x.email.Trim(), email.Trim(), StringComparison.OrdinalIgnoreCase));
         }
 
         // Finder en kunde ud fra e-mail - returnerer null hvis den ikke findes
         public LoginUser? GetByEmail(string email)
         {
-            return _items.Find(x => x.email.Trim().ToLower() == email.Trim().ToLower());
+            return _items.Find(x => string.Equals(x.email.Trim(), email.Trim(), StringComparison.OrdinalIgnoreCase));
         }
 
         // Henter alle brugere med en bestemt rolle (fx "Frisoer" eller "Kunde")
         public List<LoginUser> GetByRolle(string rolle)
         {
-            return _items.FindAll(x => x.rolle.ToLower() == rolle.ToLower());
+            return _items.FindAll(x => string.Equals(x.rolle, rolle, StringComparison.OrdinalIgnoreCase));
         }
 
         // Finder en frisør ud fra id - returnerer null hvis brugeren ikke findes eller ikke er frisør
         public LoginUser? GetFrisoer(int id)
         {
             LoginUser? user = GetById(id);
-            if (user == null || user.rolle.ToLower() != "frisoer")
+            if (user == null || !string.Equals(user.rolle, "Frisoer", StringComparison.OrdinalIgnoreCase))
             {
                 return null;
             }
@@ -90,16 +59,7 @@ namespace KlasseLib.Repositories
         // Giver det næste ledige id
         public int NaesteId()
         {
-            // Største id + 1
-            int id = 1;
-            foreach (LoginUser user in _items)
-            {
-                if (user.userId >= id)
-                {
-                    id = user.userId + 1;
-                }
-            }
-            return id;
+            return _items.Count == 0 ? 1 : _items.Max(x => x.userId) + 1;
         }
 
         // Tilføjer en ny - kaster fejl hvis id allerede findes

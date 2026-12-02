@@ -19,7 +19,7 @@
 
         @* Én formular, så de valgte værdier altid kommer med, når der gemmes.
            "Vis ledige tider" sender formularen som GET og henter tiderne igen.
-           Skifter man kunde, behandling, frisør eller dato, skal man trykke "Vis ledige tider" igen. *@
+           Skifter man behandling, frisør eller dato, hentes tiderne automatisk. *@
         <form method="post">
             <input type="hidden" asp-for="Id" />
 
@@ -32,7 +32,7 @@
                 {
                     <div class="col-md-6 col-lg-3">
                         <label for="KundeId" class="form-label">Kunde</label>
-                        <select id="KundeId" name="KundeId" class="form-select">
+                        <select id="KundeId" name="KundeId" class="form-select" onchange="visTider(this.form)">
                             <option value="">Vælg kunde</option>
                             @foreach (var k in Model.Kunder)
                             {
@@ -45,7 +45,7 @@
 
                 <div class="col-md-6 col-lg-3">
                     <label for="BehandlingId" class="form-label">Behandling</label>
-                    <select id="BehandlingId" name="BehandlingId" class="form-select">
+                    <select id="BehandlingId" name="BehandlingId" class="form-select" onchange="visTider(this.form)">
                         <option value="">Vælg behandling</option>
                         @foreach (var b in Model.Behandlinger)
                         {
@@ -59,7 +59,7 @@
 
                 <div class="col-md-6 col-lg-3">
                     <label for="FrisoerId" class="form-label">Frisør</label>
-                    <select id="FrisoerId" name="FrisoerId" class="form-select">
+                    <select id="FrisoerId" name="FrisoerId" class="form-select" onchange="visTider(this.form)">
                         <option value="">Vælg frisør</option>
                         @foreach (var f in Model.Frisoerer)
                         {
@@ -71,8 +71,8 @@
 
                 <div class="col-md-6 col-lg-3">
                     <label for="Dato" class="form-label">Dato</label>
-                    <input type="date" id="Dato" name="Dato" class="form-control"
-                           value="@(Model.Dato == null ? "" : Model.Dato.Value.ToString("yyyy-MM-dd"))" min="@Model.IDag.ToString("yyyy-MM-dd")" />
+                    <input type="date" id="Dato" name="Dato" class="form-control" onchange="visTider(this.form)"
+                           value="@Model.Dato?.ToString("yyyy-MM-dd")" min="@Model.IDag.ToString("yyyy-MM-dd")" />
                     <span asp-validation-for="Dato" class="text-danger"></span>
                 </div>
 
@@ -82,9 +82,9 @@
             </div>
 
             @* Vælg en ledig tid og gem *@
-            @if (Model.AltValgt && Model.Dato != null)
+            @if (Model.AltValgt)
             {
-                <h2 class="h4">Ledige tider @Model.Dato.Value.ToString("dddd d. MMMM")</h2>
+                <h2 class="h4">Ledige tider @Model.Dato!.Value.ToString("dddd d. MMMM")</h2>
 
                 @if (Model.LedigeTider.Count == 0)
                 {
@@ -117,3 +117,13 @@
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        // Henter de ledige tider igen, når behandling, frisør eller dato skiftes
+        function visTider(form) {
+            form.method = "get";
+            form.submit();
+        }
+    </script>
+}

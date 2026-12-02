@@ -11,19 +11,6 @@ namespace KlasseLib.Repositories
         // Lås så to kunder ikke kan booke samme tid på præcis samme tidspunkt
         private readonly object _laas = new object();
 
-        // Opretter repositoriet med testbookinger i dag og i morgen,
-        // så frisør- og adminsiderne har noget at vise
-        public BookingRepository()
-        {
-            DateTime iDag = DateTime.Today;
-
-            // Kunde 4 (Karen) hos Dorthe (1), Mikkel (2) og Maaz (3)
-            Book(4, 1, 2, iDag.AddHours(10), iDag.AddHours(11));
-            Book(4, 1, 4, iDag.AddHours(13), iDag.AddHours(14).AddMinutes(30));
-            Book(4, 2, 1, iDag.AddHours(9), iDag.AddHours(9).AddMinutes(30));
-            Book(4, 3, 3, iDag.AddDays(1).AddHours(11), iDag.AddDays(1).AddHours(11).AddMinutes(30));
-        }
-
         // Henter alle
         public List<Booking> GetAll()
         {
@@ -47,18 +34,10 @@ namespace KlasseLib.Repositories
         {
             lock (_laas)
             {
-                List<Booking> resultat = new List<Booking>();
-                foreach (Booking booking in _items)
-                {
-                    if (booking.KundeId == kundeId && booking.ErAktiv && booking.StartTid >= nu)
-                    {
-                        resultat.Add(booking);
-                    }
-                }
-
-                // Sorterer efter starttid (se CompareTo i Booking)
-                resultat.Sort();
-                return resultat;
+                return _items
+                    .Where(x => x.KundeId == kundeId && x.ErAktiv && x.StartTid >= nu)
+                    .OrderBy(x => x.StartTid)
+                    .ToList();
             }
         }
 
@@ -67,18 +46,10 @@ namespace KlasseLib.Repositories
         {
             lock (_laas)
             {
-                List<Booking> resultat = new List<Booking>();
-                foreach (Booking booking in _items)
-                {
-                    if (booking.FrisoerId == frisoerId && booking.ErAktiv && booking.Dato == dato)
-                    {
-                        resultat.Add(booking);
-                    }
-                }
-
-                // Sorterer efter starttid (se CompareTo i Booking)
-                resultat.Sort();
-                return resultat;
+                return _items
+                    .Where(x => x.FrisoerId == frisoerId && x.ErAktiv && x.Dato == dato)
+                    .OrderBy(x => x.StartTid)
+                    .ToList();
             }
         }
 
@@ -88,24 +59,10 @@ namespace KlasseLib.Repositories
         {
             lock (_laas)
             {
-                List<Booking> resultat = new List<Booking>();
-                foreach (Booking booking in _items)
-                {
-                    if (!booking.ErAktiv)
-                    {
-                        continue;
-                    }
-
-                    // Ingen frisør valgt = alle frisører
-                    if (frisoerId == null || booking.FrisoerId == frisoerId)
-                    {
-                        resultat.Add(booking);
-                    }
-                }
-
-                // Sorterer efter starttid (se CompareTo i Booking)
-                resultat.Sort();
-                return resultat;
+                return _items
+                    .Where(x => x.ErAktiv && (frisoerId == null || x.FrisoerId == frisoerId))
+                    .OrderBy(x => x.StartTid)
+                    .ToList();
             }
         }
 
@@ -174,16 +131,7 @@ namespace KlasseLib.Repositories
                 {
                     return null;
                 }
-                // Finder det næste ledige id (største id + 1)
-                int id = 1;
-                foreach (Booking b in _items)
-                {
-                    if (b.BookingId >= id)
-                    {
-                        id = b.BookingId + 1;
-                    }
-                }
-
+                int id = _items.Count == 0 ? 1 : _items.Max(x => x.BookingId) + 1;
                 Booking booking = new Booking(id, kundeId, frisoerId, behandlingId, start, slut);
                 _items.Add(booking);
                 return booking;

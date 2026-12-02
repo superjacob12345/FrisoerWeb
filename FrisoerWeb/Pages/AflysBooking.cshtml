@@ -2,37 +2,32 @@
 @model AflysBookingModel
 @{
     ViewData["Title"] = "Aflys booking";
+    var v = Model.Visning!;
 }
 
-@* Visning er sat i OnGet - ellers vises intet *@
-@if (Model.Visning != null)
-{
-    var v = Model.Visning;
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1>Aflys booking</h1>
+        <p>Er du sikker på, at du vil aflyse denne tid?</p>
 
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <h1>Aflys booking</h1>
-            <p>Er du sikker på, at du vil aflyse denne tid?</p>
+        <dl class="row">
+            <dt class="col-4">Dato</dt>
+            <dd class="col-8">@v.Booking.StartTid.ToString("dddd d. MMMM yyyy")</dd>
 
-            <dl class="row">
-                <dt class="col-4">Dato</dt>
-                <dd class="col-8">@v.Booking.StartTid.ToString("dddd d. MMMM yyyy")</dd>
+            <dt class="col-4">Tid</dt>
+            <dd class="col-8">@v.Booking.StartTid.ToString("HH:mm") - @v.Booking.SlutTid.ToString("HH:mm")</dd>
 
-                <dt class="col-4">Tid</dt>
-                <dd class="col-8">@v.Booking.StartTid.ToString("HH:mm") - @v.Booking.SlutTid.ToString("HH:mm")</dd>
+            <dt class="col-4">Frisør</dt>
+            <dd class="col-8">@v.FrisoerNavn</dd>
 
-                <dt class="col-4">Frisør</dt>
-                <dd class="col-8">@v.FrisoerNavn</dd>
+            <dt class="col-4">Behandling</dt>
+            <dd class="col-8">@v.BehandlingNavn</dd>
+        </dl>
 
-                <dt class="col-4">Behandling</dt>
-                <dd class="col-8">@v.BehandlingNavn</dd>
-            </dl>
-
-            <form method="post">
-                <input type="hidden" name="id" value="@v.Booking.BookingId" />
-                <button type="submit" class="btn btn-danger">Ja, aflys tiden</button>
-                <a asp-page="/MineBookinger" class="btn btn-link">Nej, behold tiden</a>
-            </form>
-        </div>
+        <form method="post">
+            <input type="hidden" name="id" value="@v.Booking.BookingId" />
+            <button type="submit" class="btn btn-danger">Ja, aflys tiden</button>
+            <a asp-page="/MineBookinger" class="btn btn-link">Nej, behold tiden</a>
+        </form>
     </div>
-}
+</div>
