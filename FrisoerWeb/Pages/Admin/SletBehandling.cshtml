@@ -1,0 +1,31 @@
+@page "{id:int}"
+@model FrisoerWeb.Pages.Admin.SletBehandlingModel
+@{
+    ViewData["Title"] = "Slet behandling";
+    var b = Model.Behandling!;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h1>Slet behandling</h1>
+
+        <div class="alert alert-warning">
+            <strong>Er du sikker?</strong> Behandlingen bliver slettet, og kunderne kan ikke længere booke den.
+        </div>
+
+        @* Viser hvilken behandling der slettes *@
+        <dl class="row">
+            <dt class="col-sm-4">Behandling</dt>
+            <dd class="col-sm-8">@b.Navn</dd>
+            <dt class="col-sm-4">Pris</dt>
+            <dd class="col-sm-8">@b.Pris.ToString("0") kr.</dd>
+            <dt class="col-sm-4">Varighed</dt>
+            <dd class="col-sm-8">@b.Varighed min</dd>
+        </dl>
+
+        <form method="post">
+            <button type="submit" class="btn btn-danger">Ja, slet</button>
+            <a asp-page="/Behandlinger" class="btn btn-link">Nej, fortryd</a>
+        </form>
+    </div>
+</div>

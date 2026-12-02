@@ -17,6 +17,12 @@ namespace FrisoerWeb.Pages
 
         public List<LoginUser> Frisoerer { get; private set; } = new List<LoginUser>();
 
+        // Er brugeren logget ind som admin, så vises knapperne Ændr og Slet
+        public bool ErAdmin
+        {
+            get { return HttpContext.Session.GetString(LoginModel.SessionRolle) == LoginModel.RolleAdmin; }
+        }
+
         public void OnGet()
         {
             // Kun brugere med rollen "Frisoer"

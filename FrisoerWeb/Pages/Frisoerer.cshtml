@@ -6,6 +6,12 @@
 
 <h1>Vores frisører</h1>
 
+@* Viser en besked når admin har oprettet, ændret eller slettet en frisør *@
+@if (TempData["Besked"] is string besked)
+{
+    <div class="alert alert-success">@besked</div>
+}
+
 @if (Model.Frisoerer.Count == 0)
 {
     <p>Der er ingen frisører endnu.</p>
@@ -17,6 +23,10 @@ else
             <tr>
                 <th>Frisør</th>
                 <th>Ekspertise</th>
+                @if (Model.ErAdmin)
+                {
+                    <th></th>
+                }
             </tr>
         </thead>
         <tbody>
@@ -25,6 +35,14 @@ else
                 <tr>
                     <td>@f.name</td>
                     <td>@f.ekspertise</td>
+                    @* Kun admin kan se knapperne *@
+                    @if (Model.ErAdmin)
+                    {
+                        <td class="text-end">
+                            <a asp-page="/Admin/RedigerFrisoer" asp-route-id="@f.userId" class="btn btn-sm btn-outline-primary">Ændr</a>
+                            <a asp-page="/Admin/SletFrisoer" asp-route-id="@f.userId" class="btn btn-sm btn-outline-danger">Slet</a>
+                        </td>
+                    }
                 </tr>
             }
         </tbody>

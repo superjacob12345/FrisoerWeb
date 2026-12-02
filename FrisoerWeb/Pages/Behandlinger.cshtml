@@ -6,6 +6,12 @@
 
 <h1>Behandlinger</h1>
 
+@* Viser en besked når admin har oprettet en behandling *@
+@if (TempData["Besked"] is string besked)
+{
+    <div class="alert alert-success">@besked</div>
+}
+
 @if (Model.Behandlinger.Count == 0)
 {
     <p>Der er ingen behandlinger endnu.</p>
@@ -18,6 +24,10 @@ else
                 <th>Behandling</th>
                 <th class="text-end">Pris</th>
                 <th class="text-end">Varighed</th>
+                @if (Model.ErAdmin)
+                {
+                    <th></th>
+                }
             </tr>
         </thead>
         <tbody>
@@ -27,6 +37,14 @@ else
                     <td>@b.Navn</td>
                     <td class="text-end">@b.Pris.ToString("0") kr.</td>
                     <td class="text-end">@b.Varighed min</td>
+                    @* Kun admin kan se knapperne *@
+                    @if (Model.ErAdmin)
+                    {
+                        <td class="text-end">
+                            <a asp-page="/Admin/RedigerBehandling" asp-route-id="@b.BehandlingId" class="btn btn-sm btn-outline-primary">Ændr</a>
+                            <a asp-page="/Admin/SletBehandling" asp-route-id="@b.BehandlingId" class="btn btn-sm btn-outline-danger">Slet</a>
+                        </td>
+                    }
                 </tr>
             }
         </tbody>
