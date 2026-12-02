@@ -4,7 +4,8 @@ using System.Text;
 
 namespace KlasseLib
 {
-    public class Booking
+    // Booking implementerer IComparable, så en List<Booking> kan sorteres med Sort()
+    public class Booking : IComparable<Booking>
     {
         // Mulige værdier for Status
         public const string StatusBooket = "Booket";
@@ -93,6 +94,16 @@ namespace KlasseLib
         public bool ErAktiv
         {
             get { return status != StatusAflyst; }
+        }
+
+        // Bruges af Sort(): sorterer bookinger efter starttid (tidligste først)
+        public int CompareTo(Booking? other)
+        {
+            if (other == null)
+            {
+                return 1;
+            }
+            return StartTid.CompareTo(other.StartTid);
         }
 
         public override string ToString()
