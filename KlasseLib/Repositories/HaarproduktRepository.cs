@@ -1,76 +1,184 @@
-using System;
+using System.Collections.Generic;
+using Microsoft.Data.SqlClient;
+using KlasseLib;
 
 namespace KlasseLib.Repositories
 {
-    // Repository der holder styr på alle Haarprodukter-objekter (i hukommelsen)
     public class HaarproduktRepository
     {
-        private readonly List<Haarprodukter> _items = new List<Haarprodukter>();
+        private readonly DatabaseConnection _databaseConnection;
 
-        // US-26: Opretter repositoriet med salonens produkter som testdata
-        public HaarproduktRepository()
+        public HaarproduktRepository(DatabaseConnection databaseConnection)
         {
-            Add(new Haarprodukter(1, "Shampoo", "Skånsom shampoo, der renser håret og efterlader det friskt.", 149, 10, "/images/Shampoo.jpg"));
-            Add(new Haarprodukter(2, "Conditioner", "Giver håret fugt, pleje og gør det lettere at rede ud.", 159, 10, "/images/balsam.jpg"));
-            Add(new Haarprodukter(3, "Hårvoks", "Giver hold og mulighed for at forme frisuren.", 129, 10, "/images/voks.jpg"));
-            Add(new Haarprodukter(4, "Hårolie", "Plejer håret og giver en blød og glansfuld finish.", 179, 10, "/images/olie.jpg"));
+            _databaseConnection = databaseConnection;
         }
 
-        // Henter alle
+        // READ - Henter alle hårprodukter fra SQL
         public List<Haarprodukter> GetAll()
         {
-            return new List<Haarprodukter>(_items);
-        }
+            List<Haarprodukter> produkter = new List<Haarprodukter>();
 
-        // Finder én ud fra id - returnerer null hvis den ikke findes
-        public Haarprodukter? GetById(int id)
-        {
-            return _items.Find(x => x.ProduktID == id);
-        }
-
-        // Giver det næste ledige id
-        public int NaesteId()
-        {
-            int hoejesteId = 0;
-
-            // Finder det højeste id i listen
-            foreach (Haarprodukter p in _items)
+            using (SqlConnection connection = _databaseConnection.GetConnection())
             {
-                if (p.ProduktID > hoejesteId)
+                connection.Open();
+
+                string sql = @"SELECT ProduktID, ProduktNavn, Beskrivelse,
+                                      ProduktPris, LagerBeholdning, Billede
+                               FROM Haarprodukter";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                using (SqlDataReader reader = command.ExecuteReader())
                 {
-                    hoejesteId = p.ProduktID;
+                    while (reader.Read())
+                    {
+                        produkter.Add(new Haarprodukter(
+                            reader.GetInt32(0),
+                            reader.GetString(1).Trim(),
+                            reader.GetString(2),
+                            reader.GetInt32(3),
+                            reader.GetInt32(4),
+                            reader.IsDBNull(5) ? null : reader.GetString(5)
+                        ));
+                    }
                 }
             }
 
-            return hoejesteId + 1;
+            return produkter;
         }
 
-        // Tilføjer en ny - kaster fejl hvis id allerede findes
+        // READ - Henter ét produkt ud fra ID
+        public Haarprodukter? GetById(int id)
+        {
+            using (SqlConnection connection = _databaseConnection.GetConnection())
+            {
+                connection.Open();
+
+                string sql = @"SELECT ProduktID, ProduktNavn, Beskrivelse,
+                                      ProduktPris, LagerBeholdning, Billede
+                               FROM Haarprodukter
+                               WHERE ProduktID = @Id";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@Id", id);
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return new Haarprodukter(
+                                reader.GetInt32(0),
+                                reader.GetString(1).Trim(),
+                                reader.GetString(2),
+                                reader.GetInt32(3),
+                                reader.GetInt32(4),
+                                reader.IsDBNull(5) ? null : reader.GetString(5)
+                            );
+                        }
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        // CREATE - Opretter et produkt
         public void Add(Haarprodukter item)
         {
-            if (GetById(item.ProduktID) != null)
+            using (SqlConnection connection = _databaseConnection.GetConnection())
             {
-                throw new ArgumentException($"Der findes allerede et Haarprodukt med id {item.ProduktID}");
+                connection.Open();
+
+                string sql = @"INSERT INTO Haarprodukter
+                               (ProduktID, ProduktNavn, Beskrivelse,
+                                ProduktPris, LagerBeholdning, Billede)
+                               VALUES
+                               (@Id, @Navn, @Beskrivelse,
+                                @Pris, @Lager, @Billede)";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@Id", item.ProduktID);
+                    command.Parameters.AddWithValue("@Navn", item.ProduktNavn);
+                    command.Parameters.AddWithValue("@Beskrivelse", item.Beskrivelse);
+                    command.Parameters.AddWithValue("@Pris", item.ProduktPris);
+                    command.Parameters.AddWithValue("@Lager", item.LagerBeholdning);
+
+                    command.Parameters.AddWithValue(
+                        "@Billede",
+                        (object?)item.Billede ?? DBNull.Value
+                    );
+
+                    command.ExecuteNonQuery();
+                }
             }
-            _items.Add(item);
         }
 
-        // Opdaterer en eksisterende ud fra id - returnerer false hvis den ikke findes
+        // UPDATE - Opdaterer et produkt
         public bool Update(Haarprodukter item)
         {
-            int index = _items.FindIndex(x => x.ProduktID == item.ProduktID);
-            if (index == -1)
+            using (SqlConnection connection = _databaseConnection.GetConnection())
             {
-                return false;
+                connection.Open();
+
+                string sql = @"UPDATE Haarprodukter
+                               SET ProduktNavn = @Navn,
+                                   Beskrivelse = @Beskrivelse,
+                                   ProduktPris = @Pris,
+                                   LagerBeholdning = @Lager,
+                                   Billede = @Billede
+                               WHERE ProduktID = @Id";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@Id", item.ProduktID);
+                    command.Parameters.AddWithValue("@Navn", item.ProduktNavn);
+                    command.Parameters.AddWithValue("@Beskrivelse", item.Beskrivelse);
+                    command.Parameters.AddWithValue("@Pris", item.ProduktPris);
+                    command.Parameters.AddWithValue("@Lager", item.LagerBeholdning);
+
+                    command.Parameters.AddWithValue(
+                        "@Billede",
+                        (object?)item.Billede ?? DBNull.Value
+                    );
+
+                    return command.ExecuteNonQuery() > 0;
+                }
             }
-            _items[index] = item;
-            return true;
         }
 
-        // Sletter ud fra id - returnerer false hvis den ikke findes
+        // DELETE - Sletter et produkt
         public bool Delete(int id)
         {
-            return _items.RemoveAll(x => x.ProduktID == id) > 0;
+            using (SqlConnection connection = _databaseConnection.GetConnection())
+            {
+                connection.Open();
+
+                string sql = "DELETE FROM Haarprodukter WHERE ProduktID = @Id";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@Id", id);
+
+                    return command.ExecuteNonQuery() > 0;
+                }
+            }
+        }
+
+        // Finder næste ledige ID
+        public int NaesteId()
+        {
+            using (SqlConnection connection = _databaseConnection.GetConnection())
+            {
+                connection.Open();
+
+                string sql = "SELECT ISNULL(MAX(ProduktID), 0) + 1 FROM Haarprodukter";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    return (int)command.ExecuteScalar()!;
+                }
+            }
         }
     }
 }

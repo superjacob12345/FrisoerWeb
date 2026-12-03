@@ -1,4 +1,4 @@
-﻿    using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -13,10 +13,9 @@ namespace KlasseLib
         private string beskrivelse;
         private int produktPris;
         private int lagerBeholdning;
-        private string billede;
-
+        private string? billede;
         // Constructor der sætter alle værdier
-        public Haarprodukter(int produktID, string produktNavn, string beskrivelse, int produktPris, int lagerBeholdning, string billede)
+        public Haarprodukter(int produktID, string produktNavn, string beskrivelse, int produktPris, int lagerBeholdning, string? billede)
         {
             ProduktID = produktID;
             ProduktNavn = produktNavn;
@@ -57,11 +56,9 @@ namespace KlasseLib
             set { lagerBeholdning = value; }
         }
         // Stien til billedet, f.eks. /images/Shampoo.jpg. Tom hvis der ikke er et billede
-        public string Billede
-        {
-            get { return billede; }
-            set { billede = value; }
-        }
+        public string? Billede 
+        { get { return billede; } 
+         set { billede = value; } }
         // Viser produktet som tekst
         public override string ToString()
         {

@@ -1,6 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
+using System;
 
 namespace KlasseLib
 {
@@ -11,8 +10,7 @@ namespace KlasseLib
         public const string StatusBooket = "Booket";
         public const string StatusAflyst = "Aflyst";
 
-        // instance variables
-
+        // Instance variables
         private int bookingId;
         private DateOnly dato;
         private DateTime startTid;
@@ -22,7 +20,22 @@ namespace KlasseLib
         private int frisoerId;
         private int behandlingId;
 
-        public Booking(int bookingId, DateOnly dato, DateTime startTid, DateTime slutTid, string status)
+        // Constructor til en tom booking
+        public Booking()
+        {
+            bookingId = 0;
+            dato = DateOnly.MinValue;
+            startTid = DateTime.MinValue;
+            slutTid = DateTime.MinValue;
+            status = StatusBooket;
+            kundeId = 0;
+            frisoerId = 0;
+            behandlingId = 0;
+        }
+
+        // Constructor til en eksisterende booking
+        public Booking(int bookingId, DateOnly dato, DateTime startTid,
+            DateTime slutTid, string status)
         {
             this.bookingId = bookingId;
             this.dato = dato;
@@ -31,13 +44,18 @@ namespace KlasseLib
             this.status = status;
         }
 
-        // Constructor til en ny booking: hvem (kunde), hos hvem (frisør), hvad (behandling) og hvornår
-        public Booking(int bookingId, int kundeId, int frisoerId, int behandlingId, DateTime startTid, DateTime slutTid)
-            : this(bookingId, DateOnly.FromDateTime(startTid), startTid, slutTid, StatusBooket)
+        // Constructor til en ny booking
+        public Booking(int bookingId, int kundeId, int frisoerId,
+            int behandlingId, DateTime startTid, DateTime slutTid)
         {
+            this.bookingId = bookingId;
             this.kundeId = kundeId;
             this.frisoerId = frisoerId;
             this.behandlingId = behandlingId;
+            this.startTid = startTid;
+            this.slutTid = slutTid;
+            this.dato = DateOnly.FromDateTime(startTid);
+            this.status = StatusBooket;
         }
 
         public int BookingId
@@ -63,6 +81,7 @@ namespace KlasseLib
             get { return slutTid; }
             set { slutTid = value; }
         }
+
         public string Status
         {
             get { return status; }
@@ -96,13 +115,14 @@ namespace KlasseLib
             get { return status != StatusAflyst; }
         }
 
-        // Bruges af Sort(): sorterer bookinger efter starttid (tidligste først)
+        // Sorterer bookinger efter starttid
         public int CompareTo(Booking? other)
         {
             if (other == null)
             {
                 return 1;
             }
+
             return StartTid.CompareTo(other.StartTid);
         }
 

@@ -1,76 +1,159 @@
 ﻿using System;
+using System.Collections.Generic;
+using Microsoft.Data.SqlClient;
+using KlasseLib;
 
 namespace KlasseLib.Repositories
 {
-    // Repository der holder styr på alle Behandlingobjekter (i hukommelsen)
     public class BehandlingRepository
     {
-        private readonly List<Behandling> _items = new List<Behandling>();
+        private readonly DatabaseConnection _databaseConnection;
 
-        // Opretter repositoriet med salonens behandlinger som testdata
-        public BehandlingRepository()
+        public BehandlingRepository(DatabaseConnection databaseConnection)
         {
-            Add(new Behandling(1, "Herreklip", 250, 30));
-            Add(new Behandling(2, "Dameklip", 450, 60));
-            Add(new Behandling(3, "Børneklip", 200, 30));
-            Add(new Behandling(4, "Farvning", 800, 90));
+            _databaseConnection = databaseConnection;
         }
 
-        // Henter alle
+        // Henter alle behandlinger fra SQL
         public List<Behandling> GetAll()
         {
-            return new List<Behandling>(_items);
-        }
+            List<Behandling> behandlinger = new List<Behandling>();
 
-        // Finder én ud fra id - returnerer null hvis den ikke findes
-        public Behandling? GetById(int id)
-        {
-            return _items.Find(x => x.BehandlingId == id);
-        }
-
-        // Giver det næste ledige id
-        public int NaesteId()
-        {
-            int hoejesteId = 0;
-
-            // Finder det højeste id i listen
-            foreach (Behandling b in _items)
+            using (SqlConnection connection = _databaseConnection.GetConnection())
             {
-                if (b.BehandlingId > hoejesteId)
+                connection.Open();
+
+                string sql = "SELECT * FROM Behandling";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                using (SqlDataReader reader = command.ExecuteReader())
                 {
-                    hoejesteId = b.BehandlingId;
+                    while (reader.Read())
+                    {
+                        behandlinger.Add(new Behandling(
+                            reader.GetInt32(0),
+                            reader.GetString(1),
+                            reader.GetDecimal(2),
+                            reader.GetInt32(3)
+                        ));
+                    }
                 }
             }
 
-            return hoejesteId + 1;
+            return behandlinger;
         }
 
-        // Tilføjer en ny - kaster fejl hvis id allerede findes
+        // Finder en behandling ud fra dens ID
+        public Behandling? GetById(int id)
+        {
+            using (SqlConnection connection = _databaseConnection.GetConnection())
+            {
+                connection.Open();
+
+                string sql = "SELECT * FROM Behandling WHERE BehandlingId = @Id";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@Id", id);
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return new Behandling(
+                                reader.GetInt32(0),
+                                reader.GetString(1),
+                                reader.GetDecimal(2),
+                                reader.GetInt32(3)
+                            );
+                        }
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        // Finder næste ledige ID
+        public int NaesteId()
+        {
+            using (SqlConnection connection = _databaseConnection.GetConnection())
+            {
+                connection.Open();
+
+                string sql = "SELECT ISNULL(MAX(BehandlingId), 0) + 1 FROM Behandling";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    return (int)command.ExecuteScalar()!;
+                }
+            }
+        }
+
+        // Opretter en ny behandling
         public void Add(Behandling item)
         {
-            if (GetById(item.BehandlingId) != null)
+            using (SqlConnection connection = _databaseConnection.GetConnection())
             {
-                throw new ArgumentException($"Der findes allerede en Behandling med id {item.BehandlingId}");
+                connection.Open();
+
+                string sql = @"INSERT INTO Behandling
+                    (BehandlingId, Navn, Pris, Varighed)
+                    VALUES (@Id, @Navn, @Pris, @Varighed)";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@Id", item.BehandlingId);
+                    command.Parameters.AddWithValue("@Navn", item.Navn);
+                    command.Parameters.AddWithValue("@Pris", item.Pris);
+                    command.Parameters.AddWithValue("@Varighed", item.Varighed);
+
+                    command.ExecuteNonQuery();
+                }
             }
-            _items.Add(item);
         }
 
-        // Opdaterer en eksisterende ud fra id - returnerer false hvis den ikke findes
+        // Opdaterer en eksisterende behandling
         public bool Update(Behandling item)
         {
-            int index = _items.FindIndex(x => x.BehandlingId == item.BehandlingId);
-            if (index == -1)
+            using (SqlConnection connection = _databaseConnection.GetConnection())
             {
-                return false;
+                connection.Open();
+
+                string sql = @"UPDATE Behandling
+                    SET Navn = @Navn,
+                        Pris = @Pris,
+                        Varighed = @Varighed
+                    WHERE BehandlingId = @Id";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@Id", item.BehandlingId);
+                    command.Parameters.AddWithValue("@Navn", item.Navn);
+                    command.Parameters.AddWithValue("@Pris", item.Pris);
+                    command.Parameters.AddWithValue("@Varighed", item.Varighed);
+
+                    return command.ExecuteNonQuery() > 0;
+                }
             }
-            _items[index] = item;
-            return true;
         }
 
-        // Sletter ud fra id - returnerer false hvis den ikke findes
+        // Sletter en behandling
         public bool Delete(int id)
         {
-            return _items.RemoveAll(x => x.BehandlingId == id) > 0;
+            using (SqlConnection connection = _databaseConnection.GetConnection())
+            {
+                connection.Open();
+
+                string sql = "DELETE FROM Behandling WHERE BehandlingId = @Id";
+
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@Id", id);
+
+                    return command.ExecuteNonQuery() > 0;
+                }
+            }
         }
     }
 }

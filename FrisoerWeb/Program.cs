@@ -3,21 +3,31 @@ using KlasseLib.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Hent connection string fra appsettings.json
+string connectionString =
+    builder.Configuration.GetConnectionString("FrisoerConnection")
+    ?? throw new InvalidOperationException(
+        "Connection string blev ikke fundet.");
 
-// Add services to the container.
+// Registrer databaseforbindelsen
+builder.Services.AddSingleton(
+    new DatabaseConnection(connectionString));
+
+
+// Razor Pages
 builder.Services.AddRazorPages();
 
-// Repositories og salonens oplysninger.
-// Der findes kun ét objekt af hver i hele appen (Singleton), så alle brugere ser de samme data.
-// Testdataene ligger i constructorerne.
-builder.Services.AddSingleton<UserRepository>();
+// Repositories
+builder.Services.AddScoped<UserRepository>();
+
 builder.Services.AddSingleton<BehandlingRepository>();
 builder.Services.AddSingleton<BookingRepository>();
 builder.Services.AddSingleton<HaarproduktRepository>();
 builder.Services.AddSingleton<Salon>();
 
-// Session bruges til at huske hvilken kunde der er logget ind
+// Session
 builder.Services.AddDistributedMemoryCache();
+
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromMinutes(30);
@@ -25,19 +35,28 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
+// Opret applikationen ÉN gang
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Opret testbrugerne i SQL-databasen
+using (var scope = app.Services.CreateScope())
+{
+    var userRepository =
+        scope.ServiceProvider.GetRequiredService<UserRepository>();
+
+    userRepository.OpretTestbrugere();
+}
+
+// Configure the HTTP request pipeline
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 
-// Dansk sprog til datoer (fx "mandag 24. november")
+// Dansk sprog
 app.UseRequestLocalization("da-DK");
 
 app.UseRouting();
@@ -47,7 +66,7 @@ app.UseSession();
 app.UseAuthorization();
 
 app.MapStaticAssets();
-app.MapRazorPages()
-   .WithStaticAssets();
+
+app.MapRazorPages().WithStaticAssets();
 
 app.Run();

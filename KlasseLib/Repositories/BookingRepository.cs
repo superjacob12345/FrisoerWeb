@@ -1,161 +1,242 @@
 ﻿using System;
+using System.Collections.Generic;
+using Microsoft.Data.SqlClient;
+using KlasseLib;
 
 namespace KlasseLib.Repositories
 {
-    // Repository der holder styr på alle Booking-objekter (i hukommelsen).
-    // Der findes kun én instans i hele appen, så alle kunder ser de samme bookinger.
     public class BookingRepository
     {
-        private readonly List<Booking> _items = new List<Booking>();
+        private readonly DatabaseConnection _databaseConnection;
 
-        // Lås så to kunder ikke kan booke samme tid på præcis samme tidspunkt
-        private readonly object _laas = new object();
-
-        // Opretter repositoriet med testbookinger i dag og i morgen,
-        // så frisør- og adminsiderne har noget at vise
-        public BookingRepository()
+        // Constructor
+        public BookingRepository(DatabaseConnection databaseConnection)
         {
-            DateTime iDag = DateTime.Today;
-
-            // Kunde 4 (Karen) hos Dorthe (1), Mikkel (2) og Maaz (3)
-            Book(4, 1, 2, iDag.AddHours(10), iDag.AddHours(11));
-            Book(4, 1, 4, iDag.AddHours(13), iDag.AddHours(14).AddMinutes(30));
-            Book(4, 2, 1, iDag.AddHours(9), iDag.AddHours(9).AddMinutes(30));
-            Book(4, 3, 3, iDag.AddDays(1).AddHours(11), iDag.AddDays(1).AddHours(11).AddMinutes(30));
+            _databaseConnection = databaseConnection;
         }
 
-        // Henter alle
+        // Henter alle bookinger
         public List<Booking> GetAll()
         {
-            lock (_laas)
+            List<Booking> bookinger = new List<Booking>();
+
+            using (SqlConnection forbindelse = _databaseConnection.GetConnection())
             {
-                return new List<Booking>(_items);
+                forbindelse.Open();
+
+                string sql = @"
+                    SELECT BookingId, Dato, StartTid, SlutTid,
+                           Status, KundeId, FrisoerId, BehandlingId
+                    FROM Booking
+                    ORDER BY StartTid";
+
+                using (SqlCommand command = new SqlCommand(sql, forbindelse))
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        bookinger.Add(HentBookingFraReader(reader));
+                    }
+                }
             }
+
+            return bookinger;
         }
 
-        // Finder én ud fra id - returnerer null hvis den ikke findes
+        // Henter en booking ud fra id
         public Booking? GetById(int id)
         {
-            lock (_laas)
+            using (SqlConnection forbindelse = _databaseConnection.GetConnection())
             {
-                return _items.Find(x => x.BookingId == id);
+                forbindelse.Open();
+
+                string sql = @"
+                    SELECT BookingId, Dato, StartTid, SlutTid,
+                           Status, KundeId, FrisoerId, BehandlingId
+                    FROM Booking
+                    WHERE BookingId = @Id";
+
+                using (SqlCommand command = new SqlCommand(sql, forbindelse))
+                {
+                    command.Parameters.AddWithValue("@Id", id);
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return HentBookingFraReader(reader);
+                        }
+                    }
+                }
             }
+
+            return null;
         }
 
-        // Henter en kundes kommende (ikke aflyste) bookinger, sorteret efter dato og tid
+        // Henter en kundes kommende bookinger
         public List<Booking> GetKommendeForKunde(int kundeId, DateTime nu)
         {
-            lock (_laas)
+            List<Booking> bookinger = new List<Booking>();
+
+            using (SqlConnection forbindelse = _databaseConnection.GetConnection())
             {
-                List<Booking> resultat = new List<Booking>();
-                foreach (Booking booking in _items)
+                forbindelse.Open();
+
+                string sql = @"
+                    SELECT BookingId, Dato, StartTid, SlutTid,
+                           Status, KundeId, FrisoerId, BehandlingId
+                    FROM Booking
+                    WHERE KundeId = @KundeId
+                    AND LTRIM(RTRIM(Status)) <> @Aflyst
+                    AND StartTid >= @Nu
+                    ORDER BY StartTid";
+
+                using (SqlCommand command = new SqlCommand(sql, forbindelse))
                 {
-                    if (booking.KundeId == kundeId && booking.ErAktiv && booking.StartTid >= nu)
+                    command.Parameters.AddWithValue("@KundeId", kundeId);
+                    command.Parameters.AddWithValue("@Aflyst", Booking.StatusAflyst);
+                    command.Parameters.AddWithValue("@Nu", nu);
+
+                    using (SqlDataReader reader = command.ExecuteReader())
                     {
-                        resultat.Add(booking);
+                        while (reader.Read())
+                        {
+                            bookinger.Add(HentBookingFraReader(reader));
+                        }
                     }
                 }
-
-                // Sorterer efter starttid (se CompareTo i Booking)
-                resultat.Sort();
-                return resultat;
             }
+
+            return bookinger;
         }
 
-        // US-17: Henter en frisørs (ikke aflyste) bookinger på en bestemt dag, sorteret efter tid
+        // Henter en frisørs bookinger på en bestemt dag
         public List<Booking> GetForFrisoerPaaDag(int frisoerId, DateOnly dato)
         {
-            lock (_laas)
+            List<Booking> bookinger = new List<Booking>();
+
+            using (SqlConnection forbindelse = _databaseConnection.GetConnection())
             {
-                List<Booking> resultat = new List<Booking>();
-                foreach (Booking booking in _items)
+                forbindelse.Open();
+
+                string sql = @"
+                    SELECT BookingId, Dato, StartTid, SlutTid,
+                           Status, KundeId, FrisoerId, BehandlingId
+                    FROM Booking
+                    WHERE FrisoerId = @FrisoerId
+                    AND Dato = @Dato
+                    AND LTRIM(RTRIM(Status)) <> @Aflyst
+                    ORDER BY StartTid";
+
+                using (SqlCommand command = new SqlCommand(sql, forbindelse))
                 {
-                    if (booking.FrisoerId == frisoerId && booking.ErAktiv && booking.Dato == dato)
+                    command.Parameters.AddWithValue("@FrisoerId", frisoerId);
+                    command.Parameters.AddWithValue(
+                        "@Dato", dato.ToDateTime(TimeOnly.MinValue));
+                    command.Parameters.AddWithValue("@Aflyst", Booking.StatusAflyst);
+
+                    using (SqlDataReader reader = command.ExecuteReader())
                     {
-                        resultat.Add(booking);
+                        while (reader.Read())
+                        {
+                            bookinger.Add(HentBookingFraReader(reader));
+                        }
                     }
                 }
-
-                // Sorterer efter starttid (se CompareTo i Booking)
-                resultat.Sort();
-                return resultat;
             }
+
+            return bookinger;
         }
 
-        // US-18: Henter alle (ikke aflyste) bookinger sorteret efter dato og tid.
-        // Er frisoerId sat, hentes kun den frisørs bookinger.
+        // Henter alle aktive bookinger, eventuelt kun for én frisør
         public List<Booking> GetAlleAktive(int? frisoerId)
         {
-            lock (_laas)
-            {
-                List<Booking> resultat = new List<Booking>();
-                foreach (Booking booking in _items)
-                {
-                    if (!booking.ErAktiv)
-                    {
-                        continue;
-                    }
+            List<Booking> bookinger = new List<Booking>();
 
-                    // Ingen frisør valgt = alle frisører
-                    if (frisoerId == null || booking.FrisoerId == frisoerId)
+            using (SqlConnection forbindelse = _databaseConnection.GetConnection())
+            {
+                forbindelse.Open();
+
+                string sql = @"
+                    SELECT BookingId, Dato, StartTid, SlutTid,
+                           Status, KundeId, FrisoerId, BehandlingId
+                    FROM Booking
+                    WHERE LTRIM(RTRIM(Status)) <> @Aflyst
+                    AND (@FrisoerId IS NULL OR FrisoerId = @FrisoerId)
+                    ORDER BY StartTid";
+
+                using (SqlCommand command = new SqlCommand(sql, forbindelse))
+                {
+                    command.Parameters.AddWithValue("@Aflyst", Booking.StatusAflyst);
+                    command.Parameters.AddWithValue(
+                        "@FrisoerId", (object?)frisoerId ?? DBNull.Value);
+
+                    using (SqlDataReader reader = command.ExecuteReader())
                     {
-                        resultat.Add(booking);
+                        while (reader.Read())
+                        {
+                            bookinger.Add(HentBookingFraReader(reader));
+                        }
                     }
                 }
-
-                // Sorterer efter starttid (se CompareTo i Booking)
-                resultat.Sort();
-                return resultat;
             }
+
+            return bookinger;
         }
 
-        // Er salonen åben på denne dag? (lukket søndag)
+        // Salonen er lukket om søndagen
         public static bool ErAabentDag(DateOnly dato)
         {
             return dato.DayOfWeek != DayOfWeek.Sunday;
         }
 
-        // Tjekker om frisøren er ledig i hele perioden [start; slut[.
-        // ignorerBookingId bruges når en booking ændres, så den ikke "optager" sin egen tid.
-        public bool ErLedig(int frisoerId, DateTime start, DateTime slut, int? ignorerBookingId = null)
+        // Kontrollerer om frisøren er ledig
+        public bool ErLedig(
+            int frisoerId,
+            DateTime start,
+            DateTime slut,
+            int? ignorerBookingId = null)
         {
-            lock (_laas)
+            using (SqlConnection forbindelse = _databaseConnection.GetConnection())
             {
-                return ErLedigUdenLaas(frisoerId, start, slut, ignorerBookingId);
+                forbindelse.Open();
+
+                return ErLedigUdenLaas(
+                    forbindelse, null, frisoerId, start, slut, ignorerBookingId);
             }
         }
 
-        // US-9: Finder ledige tider hver hele time fra kl. 9 til 16
-        // ignorerBookingId er 0 ved en ny booking
-        public List<DateTime> LedigeTider(int frisoerId, DateOnly dato, int varighedMinutter, DateTime nu, int ignorerBookingId)
+        // Finder ledige tider fra kl. 9 til 16
+        public List<DateTime> LedigeTider(
+            int frisoerId,
+            DateOnly dato,
+            int varighedMinutter,
+            DateTime nu,
+            int ignorerBookingId)
         {
             List<DateTime> tider = new List<DateTime>();
 
-            // Lukket om søndagen
             if (!ErAabentDag(dato))
             {
                 return tider;
             }
 
-            // Salonen lukker kl. 17
             DateTime lukketid = dato.ToDateTime(new TimeOnly(17, 0));
 
-            // Går igennem hver hele time fra kl. 9 til 16
             for (int time = 9; time <= 16; time++)
             {
                 DateTime start = dato.ToDateTime(new TimeOnly(time, 0));
                 DateTime slut = start.AddMinutes(varighedMinutter);
 
-                // Tiden skal ligge efter nu
                 bool erIFremtiden = start > nu;
-
-                // Behandlingen skal være færdig før lukketid
                 bool naarAtBliveFaerdig = slut <= lukketid;
 
-                // Frisøren må ikke have en booking på det tidspunkt
-                bool erLedig = ErLedig(frisoerId, start, slut, ignorerBookingId);
+                bool erLedig = ErLedig(
+                    frisoerId,
+                    start,
+                    slut,
+                    ignorerBookingId == 0 ? null : ignorerBookingId);
 
-                // Tilføjer tiden hvis alt passer
                 if (erIFremtiden && naarAtBliveFaerdig && erLedig)
                 {
                     tider.Add(start);
@@ -165,111 +246,338 @@ namespace KlasseLib.Repositories
             return tider;
         }
 
-        // Opretter en booking hvis tiden er ledig - returnerer null hvis tiden allerede er taget
-        public Booking? Book(int kundeId, int frisoerId, int behandlingId, DateTime start, DateTime slut)
+        // Opretter en booking hvis tidspunktet er ledigt
+        public Booking? Book(
+            int kundeId,
+            int frisoerId,
+            int behandlingId,
+            DateTime start,
+            DateTime slut)
         {
-            lock (_laas)
+            using (SqlConnection forbindelse = _databaseConnection.GetConnection())
             {
-                if (!ErLedigUdenLaas(frisoerId, start, slut, null))
+                forbindelse.Open();
+
+                using (SqlTransaction transaktion =
+                    forbindelse.BeginTransaction(System.Data.IsolationLevel.Serializable))
                 {
-                    return null;
-                }
-                // Finder det næste ledige id (største id + 1)
-                int id = 1;
-                foreach (Booking b in _items)
-                {
-                    if (b.BookingId >= id)
+                    try
                     {
-                        id = b.BookingId + 1;
+                        // Kontrollerer om frisøren er ledig
+                        bool ledig = ErLedigUdenLaas(
+                            forbindelse, transaktion,
+                            frisoerId, start, slut, null);
+
+                        if (!ledig)
+                        {
+                            transaktion.Rollback();
+                            return null;
+                        }
+
+                        // Finder næste booking-id
+                        string idSql = @"
+                            SELECT ISNULL(MAX(BookingId), 0) + 1
+                            FROM Booking";
+
+                        int id;
+
+                        using (SqlCommand idCommand =
+                            new SqlCommand(idSql, forbindelse, transaktion))
+                        {
+                            id = (int)idCommand.ExecuteScalar();
+                        }
+
+                        Booking booking = new Booking(
+                            id, kundeId, frisoerId, behandlingId, start, slut);
+
+                        string sql = @"
+                            INSERT INTO Booking
+                            (BookingId, KundeId, FrisoerId, BehandlingId,
+                             Dato, StartTid, SlutTid, Status)
+                            VALUES
+                            (@BookingId, @KundeId, @FrisoerId, @BehandlingId,
+                             @Dato, @StartTid, @SlutTid, @Status)";
+
+                        using (SqlCommand command =
+                            new SqlCommand(sql, forbindelse, transaktion))
+                        {
+                            TilfoejBookingParametre(command, booking);
+                            command.ExecuteNonQuery();
+                        }
+
+                        transaktion.Commit();
+
+                        return booking;
+                    }
+                    catch
+                    {
+                        transaktion.Rollback();
+                        throw;
                     }
                 }
-
-                Booking booking = new Booking(id, kundeId, frisoerId, behandlingId, start, slut);
-                _items.Add(booking);
-                return booking;
             }
         }
 
-        // Flytter en eksisterende booking hvis den nye tid er ledig - returnerer false hvis ikke
-        public bool Flyt(int bookingId, int frisoerId, int behandlingId, DateTime start, DateTime slut)
+        // Flytter en eksisterende booking
+        public bool Flyt(
+            int bookingId,
+            int frisoerId,
+            int behandlingId,
+            DateTime start,
+            DateTime slut)
         {
-            lock (_laas)
+            using (SqlConnection forbindelse = _databaseConnection.GetConnection())
             {
-                Booking? booking = _items.Find(x => x.BookingId == bookingId);
-                if (booking == null || !booking.ErAktiv || !ErLedigUdenLaas(frisoerId, start, slut, bookingId))
+                forbindelse.Open();
+
+                using (SqlTransaction transaktion =
+                    forbindelse.BeginTransaction(System.Data.IsolationLevel.Serializable))
                 {
-                    return false;
+                    try
+                    {
+                        Booking? booking = HentBookingMedForbindelse(
+                            forbindelse, transaktion, bookingId);
+
+                        if (booking == null || !booking.ErAktiv)
+                        {
+                            transaktion.Rollback();
+                            return false;
+                        }
+
+                        bool ledig = ErLedigUdenLaas(
+                            forbindelse, transaktion,
+                            frisoerId, start, slut, bookingId);
+
+                        if (!ledig)
+                        {
+                            transaktion.Rollback();
+                            return false;
+                        }
+
+                        string sql = @"
+                            UPDATE Booking
+                            SET FrisoerId = @FrisoerId,
+                                BehandlingId = @BehandlingId,
+                                Dato = @Dato,
+                                StartTid = @StartTid,
+                                SlutTid = @SlutTid
+                            WHERE BookingId = @BookingId";
+
+                        using (SqlCommand command =
+                            new SqlCommand(sql, forbindelse, transaktion))
+                        {
+                            command.Parameters.AddWithValue("@FrisoerId", frisoerId);
+                            command.Parameters.AddWithValue("@BehandlingId", behandlingId);
+                            command.Parameters.AddWithValue(
+                                "@Dato", start.Date);
+                            command.Parameters.AddWithValue("@StartTid", start);
+                            command.Parameters.AddWithValue("@SlutTid", slut);
+                            command.Parameters.AddWithValue("@BookingId", bookingId);
+
+                            int antal = command.ExecuteNonQuery();
+
+                            transaktion.Commit();
+                            return antal > 0;
+                        }
+                    }
+                    catch
+                    {
+                        transaktion.Rollback();
+                        throw;
+                    }
                 }
-                booking.FrisoerId = frisoerId;
-                booking.BehandlingId = behandlingId;
-                booking.StartTid = start;
-                booking.SlutTid = slut;
-                booking.Dato = DateOnly.FromDateTime(start);
-                return true;
             }
         }
 
-        // Aflyser en booking - tiden bliver derefter ledig igen
+        // Aflyser en booking
         public bool Aflys(int bookingId)
         {
-            lock (_laas)
+            using (SqlConnection forbindelse = _databaseConnection.GetConnection())
             {
-                Booking? booking = _items.Find(x => x.BookingId == bookingId);
-                if (booking == null || !booking.ErAktiv)
+                forbindelse.Open();
+
+                string sql = @"
+                    UPDATE Booking
+                    SET Status = @Status
+                    WHERE BookingId = @BookingId
+                    AND LTRIM(RTRIM(Status)) <> @Aflyst";
+
+                using (SqlCommand command = new SqlCommand(sql, forbindelse))
                 {
-                    return false;
+                    command.Parameters.AddWithValue(
+                        "@Status", Booking.StatusAflyst);
+                    command.Parameters.AddWithValue("@BookingId", bookingId);
+                    command.Parameters.AddWithValue(
+                        "@Aflyst", Booking.StatusAflyst);
+
+                    return command.ExecuteNonQuery() > 0;
                 }
-                booking.Status = Booking.StatusAflyst;
-                return true;
             }
         }
 
-        // Tilføjer en ny - kaster fejl hvis id allerede findes
+        // Tilføjer en booking
         public void Add(Booking item)
         {
-            lock (_laas)
+            using (SqlConnection forbindelse = _databaseConnection.GetConnection())
             {
-                if (_items.Exists(x => x.BookingId == item.BookingId))
+                forbindelse.Open();
+
+                string sql = @"
+                    INSERT INTO Booking
+                    (BookingId, KundeId, FrisoerId, BehandlingId,
+                     Dato, StartTid, SlutTid, Status)
+                    VALUES
+                    (@BookingId, @KundeId, @FrisoerId, @BehandlingId,
+                     @Dato, @StartTid, @SlutTid, @Status)";
+
+                using (SqlCommand command = new SqlCommand(sql, forbindelse))
                 {
-                    throw new ArgumentException($"Der findes allerede en Booking med id {item.BookingId}");
+                    TilfoejBookingParametre(command, item);
+                    command.ExecuteNonQuery();
                 }
-                _items.Add(item);
             }
         }
 
-        // Opdaterer en eksisterende ud fra id - returnerer false hvis den ikke findes
+        // Opdaterer en booking
         public bool Update(Booking item)
         {
-            lock (_laas)
+            using (SqlConnection forbindelse = _databaseConnection.GetConnection())
             {
-                int index = _items.FindIndex(x => x.BookingId == item.BookingId);
-                if (index == -1)
+                forbindelse.Open();
+
+                string sql = @"
+                    UPDATE Booking
+                    SET KundeId = @KundeId,
+                        FrisoerId = @FrisoerId,
+                        BehandlingId = @BehandlingId,
+                        Dato = @Dato,
+                        StartTid = @StartTid,
+                        SlutTid = @SlutTid,
+                        Status = @Status
+                    WHERE BookingId = @BookingId";
+
+                using (SqlCommand command = new SqlCommand(sql, forbindelse))
                 {
-                    return false;
+                    TilfoejBookingParametre(command, item);
+                    return command.ExecuteNonQuery() > 0;
                 }
-                _items[index] = item;
-                return true;
             }
         }
 
-        // Sletter ud fra id - returnerer false hvis den ikke findes
+        // Sletter en booking
         public bool Delete(int id)
         {
-            lock (_laas)
+            using (SqlConnection forbindelse = _databaseConnection.GetConnection())
             {
-                return _items.RemoveAll(x => x.BookingId == id) > 0;
+                forbindelse.Open();
+
+                string sql = "DELETE FROM Booking WHERE BookingId = @Id";
+
+                using (SqlCommand command = new SqlCommand(sql, forbindelse))
+                {
+                    command.Parameters.AddWithValue("@Id", id);
+                    return command.ExecuteNonQuery() > 0;
+                }
             }
         }
 
-        // To tider overlapper hvis den ene starter før den anden slutter og omvendt
-        private bool ErLedigUdenLaas(int frisoerId, DateTime start, DateTime slut, int? ignorerBookingId)
+        // Hjælpemetode: læser en booking fra SQL
+        private Booking HentBookingFraReader(SqlDataReader reader)
         {
-            return !_items.Exists(x =>
-                x.FrisoerId == frisoerId &&
-                x.ErAktiv &&
-                x.BookingId != ignorerBookingId &&
-                x.StartTid < slut &&
-                start < x.SlutTid);
+            int id = reader.GetInt32(0);
+            DateOnly dato = DateOnly.FromDateTime(reader.GetDateTime(1));
+            DateTime start = reader.GetDateTime(2);
+            DateTime slut = reader.GetDateTime(3);
+            string status = reader.GetString(4).Trim();
+            int kundeId = reader.GetInt32(5);
+            int frisoerId = reader.GetInt32(6);
+            int behandlingId = reader.GetInt32(7);
+
+            Booking booking = new Booking(
+                id, kundeId, frisoerId, behandlingId, start, slut);
+
+            booking.Dato = dato;
+            booking.Status = status;
+
+            return booking;
+        }
+
+        // Hjælpemetode: finder en booking med en eksisterende SQL-forbindelse
+        private Booking? HentBookingMedForbindelse(
+            SqlConnection forbindelse,
+            SqlTransaction transaktion,
+            int bookingId)
+        {
+            string sql = @"
+                SELECT BookingId, Dato, StartTid, SlutTid,
+                       Status, KundeId, FrisoerId, BehandlingId
+                FROM Booking
+                WHERE BookingId = @Id";
+
+            using (SqlCommand command =
+                new SqlCommand(sql, forbindelse, transaktion))
+            {
+                command.Parameters.AddWithValue("@Id", bookingId);
+
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        return HentBookingFraReader(reader);
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        // Hjælpemetode: kontrollerer om frisøren har en overlappende booking
+        private bool ErLedigUdenLaas(
+            SqlConnection forbindelse,
+            SqlTransaction? transaktion,
+            int frisoerId,
+            DateTime start,
+            DateTime slut,
+            int? ignorerBookingId)
+        {
+            string sql = @"
+                SELECT COUNT(*)
+                FROM Booking
+                WHERE FrisoerId = @FrisoerId
+                AND LTRIM(RTRIM(Status)) <> @Aflyst
+                AND StartTid < @Slut
+                AND SlutTid > @Start
+                AND (@IgnorerId IS NULL OR BookingId <> @IgnorerId)";
+
+            using (SqlCommand command =
+                new SqlCommand(sql, forbindelse, transaktion))
+            {
+                command.Parameters.AddWithValue("@FrisoerId", frisoerId);
+                command.Parameters.AddWithValue("@Aflyst", Booking.StatusAflyst);
+                command.Parameters.AddWithValue("@Start", start);
+                command.Parameters.AddWithValue("@Slut", slut);
+                command.Parameters.AddWithValue(
+                    "@IgnorerId", (object?)ignorerBookingId ?? DBNull.Value);
+
+                int antal = (int)command.ExecuteScalar();
+
+                return antal == 0;
+            }
+        }
+
+        // Hjælpemetode: tilføjer parametre til SQL-kommandoen
+        private void TilfoejBookingParametre(
+            SqlCommand command, Booking booking)
+        {
+            command.Parameters.AddWithValue("@BookingId", booking.BookingId);
+            command.Parameters.AddWithValue("@KundeId", booking.KundeId);
+            command.Parameters.AddWithValue("@FrisoerId", booking.FrisoerId);
+            command.Parameters.AddWithValue("@BehandlingId", booking.BehandlingId);
+            command.Parameters.AddWithValue("@Dato",
+                booking.Dato.ToDateTime(TimeOnly.MinValue));
+            command.Parameters.AddWithValue("@StartTid", booking.StartTid);
+            command.Parameters.AddWithValue("@SlutTid", booking.SlutTid);
+            command.Parameters.AddWithValue("@Status", booking.Status);
         }
     }
 }
