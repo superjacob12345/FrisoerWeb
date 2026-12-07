@@ -54,6 +54,9 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Viser den danske fejlside, fx når en side ikke findes
+app.UseStatusCodePagesWithReExecute("/Error");
+
 app.UseHttpsRedirection();
 
 // Dansk sprog

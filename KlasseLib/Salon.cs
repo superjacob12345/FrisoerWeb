@@ -42,6 +42,27 @@ namespace KlasseLib
 
         public List<Aabningstid> Aabningstider { get; set; }
 
+        // Alle åbningstider som én tekst, fx "Mandag: 09:00–17:00, Tirsdag: 09:00–19:00"
+        public string AabningstiderTekst
+        {
+            get
+            {
+                string tekst = "";
+
+                foreach (Aabningstid aabningstid in Aabningstider)
+                {
+                    // Komma mellem dagene, men ikke før den første
+                    if (tekst != "")
+                    {
+                        tekst = tekst + ", ";
+                    }
+                    tekst = tekst + aabningstid.Dag + ": " + aabningstid.Tider;
+                }
+
+                return tekst;
+            }
+        }
+
         public Salon(string adresse, string telefon)
         {
             Adresse = adresse;

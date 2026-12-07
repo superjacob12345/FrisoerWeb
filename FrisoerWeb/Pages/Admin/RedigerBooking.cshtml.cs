@@ -11,12 +11,14 @@ namespace FrisoerWeb.Pages.Admin
         private readonly BookingRepository _bookingRepository;
         private readonly UserRepository _userRepository;
         private readonly BehandlingRepository _behandlingRepository;
+        private readonly SalonRepository _salonRepository;
 
-        public RedigerBookingModel(BookingRepository bookingRepository, UserRepository userRepository, BehandlingRepository behandlingRepository)
+        public RedigerBookingModel(BookingRepository bookingRepository, UserRepository userRepository, BehandlingRepository behandlingRepository, SalonRepository salonRepository)
         {
             _bookingRepository = bookingRepository;
             _userRepository = userRepository;
             _behandlingRepository = behandlingRepository;
+            _salonRepository = salonRepository;
         }
 
         // Id på den booking der ændres - null når der oprettes en ny booking
@@ -43,6 +45,9 @@ namespace FrisoerWeb.Pages.Admin
         public List<Behandling> Behandlinger { get; private set; } = new List<Behandling>();
         public List<LoginUser> Frisoerer { get; private set; } = new List<LoginUser>();
         public List<DateTime> LedigeTider { get; private set; } = new List<DateTime>();
+
+        // Bruges til at vise åbningstiderne, når der ikke er ledige tider
+        public Salon Salon { get; private set; } = new Salon("", "");
 
         // Den booking der ændres (kun sat ved ændring)
         public BookingVisning? Eksisterende { get; private set; }
@@ -230,6 +235,7 @@ namespace FrisoerWeb.Pages.Admin
             Kunder = _userRepository.GetByRolle(LoginModel.RolleKunde);
             Behandlinger = _behandlingRepository.GetAll();
             Frisoerer = _userRepository.GetByRolle("Frisoer");
+            Salon = _salonRepository.GetSalon();
 
             // Tider kan først vises, når kunde, behandling, frisør og dato er valgt
             if (KundeId == null || BehandlingId == null || FrisoerId == null || Dato == null)

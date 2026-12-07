@@ -1,0 +1,29 @@
+@page
+@model FrisoerWeb.Pages.Admin.VejledningModel
+@{
+    ViewData["Title"] = "Vejledning";
+}
+
+<h1>Vejledning</h1>
+
+<h2 class="h4 mt-4">Opret en booking for en kunde</h2>
+<ol>
+    <li>Gå til <a asp-page="/Admin/Bookinger">Bookinger</a>, og tryk på "Opret booking".</li>
+    <li>Vælg kunde, behandling, frisør og dato.</li>
+    <li>Tryk på "Vis ledige tider".</li>
+    <li>Vælg en tid, og tryk på "Opret booking".</li>
+</ol>
+<p>
+    Er kunden ikke på listen, skal kunden først have en bruger.
+    Den kan du oprette under <a asp-page="/OpretBruger">Opret bruger</a>.
+</p>
+<p>Står der "Tiden er optaget", skal du vælge en anden tid.</p>
+
+<h2 class="h4 mt-4">Ændr en behandling</h2>
+<ol>
+    <li>Gå til <a asp-page="/Behandlinger">Behandlinger</a>.</li>
+    <li>Tryk på "Ændr" ud for behandlingen.</li>
+    <li>Ret navn, pris eller varighed, og tryk på "Gem ændringer".</li>
+</ol>
+
+<a asp-page="/Admin" class="btn btn-link px-0">&larr; Tilbage til administration</a>

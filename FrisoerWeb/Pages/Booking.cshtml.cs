@@ -11,12 +11,14 @@ namespace FrisoerWeb.Pages
         private readonly BookingRepository _bookingRepository;
         private readonly UserRepository _userRepository;
         private readonly BehandlingRepository _behandlingRepository;
+        private readonly SalonRepository _salonRepository;
 
-        public BookingModel(BookingRepository bookingRepository, UserRepository userRepository, BehandlingRepository behandlingRepository)
+        public BookingModel(BookingRepository bookingRepository, UserRepository userRepository, BehandlingRepository behandlingRepository, SalonRepository salonRepository)
         {
             _bookingRepository = bookingRepository;
             _userRepository = userRepository;
             _behandlingRepository = behandlingRepository;
+            _salonRepository = salonRepository;
         }
 
         [BindProperty(SupportsGet = true)]
@@ -39,6 +41,9 @@ namespace FrisoerWeb.Pages
         public List<Behandling> Behandlinger { get; private set; } = new List<Behandling>();
         public List<LoginUser> Frisoerer { get; private set; } = new List<LoginUser>();
         public List<DateTime> LedigeTider { get; private set; } = new List<DateTime>();
+
+        // Bruges til at vise åbningstiderne, når der ikke er ledige tider
+        public Salon Salon { get; private set; } = new Salon("", "");
 
         // Den booking der ændres (kun sat i ændre-tilstand)
         public Booking? Eksisterende { get; private set; }
@@ -176,7 +181,7 @@ namespace FrisoerWeb.Pages
 
             if (!ok)
             {
-                ModelState.AddModelError(nameof(Tid), "Tiden er desværre ikke ledig længere. Vælg en anden tid.");
+                ModelState.AddModelError(nameof(Tid), "Tiden er optaget");
                 IndlaesValg();
                 return Page();
             }
@@ -206,6 +211,7 @@ namespace FrisoerWeb.Pages
         {
             Behandlinger = _behandlingRepository.GetAll();
             Frisoerer = _userRepository.GetByRolle("Frisoer");
+            Salon = _salonRepository.GetSalon();
 
             // Tider kan først vises, når behandling, frisør og dato er valgt
             if (BehandlingId == null || FrisoerId == null || Dato == null)

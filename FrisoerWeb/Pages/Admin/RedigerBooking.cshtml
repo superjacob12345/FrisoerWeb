@@ -89,7 +89,8 @@
                 @if (Model.LedigeTider.Count == 0)
                 {
                     <div class="alert alert-warning">
-                        Der er ingen ledige tider den dag. Se salonens åbningstider på forsiden.
+                        Der er ingen ledige tider den dag. Prøv en anden dato eller frisør.<br />
+                        <strong>Åbningstider:</strong> @Model.Salon.AabningstiderTekst
                     </div>
                 }
                 else
