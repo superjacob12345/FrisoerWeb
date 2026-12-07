@@ -1,19 +1,22 @@
+using KlasseLib;
+using KlasseLib.Repositories;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using FrisoerWeb.Pages;
-using System.ComponentModel.DataAnnotations;
 
 namespace FrisoerWeb.Pages.Admin
 {
+    // Admin kan ændre åbningstiderne for hver ugedag
     public class AabningstiderModel : MedarbejderPageModel
     {
-        [BindProperty]
-        [Required(ErrorMessage = "Du skal angive åbningstid")]
-        public TimeSpan Aabner { get; set; }
+        private readonly SalonRepository _salonRepository;
 
+        public AabningstiderModel(SalonRepository salonRepository)
+        {
+            _salonRepository = salonRepository;
+        }
+
+        // En åbningstid for hver ugedag
         [BindProperty]
-        [Required(ErrorMessage = "Du skal angive lukketid")]
-        public TimeSpan Lukker { get; set; }
+        public List<Aabningstid> Aabningstider { get; set; } = new List<Aabningstid>();
 
         public string Besked { get; set; } = "";
 
@@ -24,8 +27,7 @@ namespace FrisoerWeb.Pages.Admin
                 return SendTilLogin(LoginModel.RolleAdmin);
             }
 
-            Aabner = new TimeSpan(9, 0, 0);
-            Lukker = new TimeSpan(17, 0, 0);
+            Aabningstider = _salonRepository.GetAabningstider();
 
             return Page();
         }
@@ -37,16 +39,26 @@ namespace FrisoerWeb.Pages.Admin
                 return SendTilLogin(LoginModel.RolleAdmin);
             }
 
-            if (Lukker <= Aabner)
+            // Databasen kræver også gyldige tider på lukkede dage
+            foreach (Aabningstid aabningstid in Aabningstider)
             {
-                ModelState.AddModelError(
-                    nameof(Lukker),
-                    "Lukketiden skal være efter åbningstiden.");
+                if (aabningstid.Lukker <= aabningstid.Aabner)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        aabningstid.Dag + ": Lukketiden skal være efter åbningstiden.");
+                }
             }
 
             if (!ModelState.IsValid)
             {
                 return Page();
+            }
+
+            // Gemmer alle dagene i databasen
+            foreach (Aabningstid aabningstid in Aabningstider)
+            {
+                _salonRepository.UpdateAabningstid(aabningstid);
             }
 
             Besked = "Åbningstiderne er gemt.";
@@ -55,4 +67,3 @@ namespace FrisoerWeb.Pages.Admin
         }
     }
 }
-

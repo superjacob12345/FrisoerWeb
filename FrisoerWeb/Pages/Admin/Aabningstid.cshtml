@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model FrisoerWeb.Pages.Admin.AabningstiderModel
 
 @{
@@ -9,32 +9,46 @@
 
     <h1>Ændre åbningstider</h1>
 
-    <p>Her kan du ændre Frisørkælderens åbningstider.</p>
+    <p>Her kan du ændre Frisørkælderens åbningstider. Kunderne kan kun booke tider, hvor salonen har åbent.</p>
 
     <form method="post">
 
         <div asp-validation-summary="All"
              class="text-danger"></div>
 
-        <div class="mb-3">
-            <label asp-for="Aabner" class="form-label">
-                Åbner kl.
-            </label>
-
-            <input asp-for="Aabner"
-                   type="time"
-                   class="form-control" />
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Lukker" class="form-label">
-                Lukker kl.
-            </label>
-
-            <input asp-for="Lukker"
-                   type="time"
-                   class="form-control" />
-        </div>
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Dag</th>
+                    <th>Åbner kl.</th>
+                    <th>Lukker kl.</th>
+                    <th>Lukket</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.Aabningstider.Count; i++)
+                {
+                    <tr>
+                        <td>
+                            @Model.Aabningstider[i].Dag
+                            <input type="hidden" asp-for="Aabningstider[i].AabningstidId" />
+                            <input type="hidden" asp-for="Aabningstider[i].Dag" />
+                        </td>
+                        <td>
+                            <input asp-for="Aabningstider[i].Aabner" type="time" class="form-control" required
+                                   asp-format="{0:hh\:mm}" />
+                        </td>
+                        <td>
+                            <input asp-for="Aabningstider[i].Lukker" type="time" class="form-control" required
+                                   asp-format="{0:hh\:mm}" />
+                        </td>
+                        <td>
+                            <input asp-for="Aabningstider[i].ErLukket" class="form-check-input" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
 
         <button type="submit" class="btn btn-primary">
             Gem åbningstider

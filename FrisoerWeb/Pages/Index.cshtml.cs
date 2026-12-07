@@ -1,5 +1,5 @@
 using KlasseLib;
-using Microsoft.AspNetCore.Mvc;
+using KlasseLib.Repositories;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace FrisoerWeb.Pages
@@ -7,21 +7,19 @@ namespace FrisoerWeb.Pages
     // US-8: Forsiden viser salonens informationer - kræver ikke login
     public class IndexModel : PageModel
     {
-        private readonly Salon _salon;
+        private readonly SalonRepository _salonRepository;
 
-        public IndexModel(Salon salon)
+        public IndexModel(SalonRepository salonRepository)
         {
-            _salon = salon;
+            _salonRepository = salonRepository;
         }
 
-        public Salon Salon
-        {
-            get { return _salon; }
-        }
+        public Salon Salon { get; private set; } = new Salon("", "");
 
+        // Henter salonens oplysninger fra databasen
         public void OnGet()
         {
-
+            Salon = _salonRepository.GetSalon();
         }
     }
 }

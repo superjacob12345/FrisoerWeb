@@ -24,6 +24,7 @@ namespace FrisoerWeb.Pages.Admin
         // Felterne i formularen
         [BindProperty]
         [Required(ErrorMessage = "Navn skal udfyldes")]
+        [StringLength(100, ErrorMessage = "Navn må højst være 100 tegn")]
         public string Navn { get; set; } = "";
 
         [BindProperty]

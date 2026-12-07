@@ -23,7 +23,7 @@ builder.Services.AddScoped<UserRepository>();
 builder.Services.AddSingleton<BehandlingRepository>();
 builder.Services.AddSingleton<BookingRepository>();
 builder.Services.AddSingleton<HaarproduktRepository>();
-builder.Services.AddSingleton<Salon>();
+builder.Services.AddSingleton<SalonRepository>();
 
 // Session
 builder.Services.AddDistributedMemoryCache();

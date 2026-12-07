@@ -9,10 +9,14 @@ namespace KlasseLib.Repositories
     {
         private readonly DatabaseConnection _databaseConnection;
 
+        // Bruges til at finde åbningstiderne
+        private readonly SalonRepository _salonRepository;
+
         // Constructor
-        public BookingRepository(DatabaseConnection databaseConnection)
+        public BookingRepository(DatabaseConnection databaseConnection, SalonRepository salonRepository)
         {
             _databaseConnection = databaseConnection;
+            _salonRepository = salonRepository;
         }
 
         // Henter alle bookinger
@@ -184,12 +188,6 @@ namespace KlasseLib.Repositories
             return bookinger;
         }
 
-        // Salonen er lukket om søndagen
-        public static bool ErAabentDag(DateOnly dato)
-        {
-            return dato.DayOfWeek != DayOfWeek.Sunday;
-        }
-
         // Kontrollerer om frisøren er ledig
         public bool ErLedig(
             int frisoerId,
@@ -206,7 +204,7 @@ namespace KlasseLib.Repositories
             }
         }
 
-        // Finder ledige tider fra kl. 9 til 16
+        // Finder ledige tider inden for dagens åbningstid
         public List<DateTime> LedigeTider(
             int frisoerId,
             DateOnly dato,
@@ -216,16 +214,20 @@ namespace KlasseLib.Repositories
         {
             List<DateTime> tider = new List<DateTime>();
 
-            if (!ErAabentDag(dato))
+            // Henter dagens åbningstid fra databasen
+            Aabningstid? aabningstid = _salonRepository.GetForDato(dato);
+
+            if (aabningstid == null || aabningstid.ErLukket)
             {
                 return tider;
             }
 
-            DateTime lukketid = dato.ToDateTime(new TimeOnly(17, 0));
+            DateTime aabningstidspunkt = dato.ToDateTime(TimeOnly.MinValue).Add(aabningstid.Aabner);
+            DateTime lukketid = dato.ToDateTime(TimeOnly.MinValue).Add(aabningstid.Lukker);
 
-            for (int time = 9; time <= 16; time++)
+            // Går en time frem ad gangen, indtil salonen lukker
+            for (DateTime start = aabningstidspunkt; start < lukketid; start = start.AddHours(1))
             {
-                DateTime start = dato.ToDateTime(new TimeOnly(time, 0));
                 DateTime slut = start.AddMinutes(varighedMinutter);
 
                 bool erIFremtiden = start > nu;
