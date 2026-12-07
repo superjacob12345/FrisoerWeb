@@ -9,15 +9,20 @@ namespace FrisoerWeb.Pages.Admin
     public class SletBehandlingModel : MedarbejderPageModel
     {
         private readonly BehandlingRepository _behandlingRepository;
+        private readonly BookingRepository _bookingRepository;
 
         // Får repository fra Program.cs
-        public SletBehandlingModel(BehandlingRepository behandlingRepository)
+        public SletBehandlingModel(BehandlingRepository behandlingRepository, BookingRepository bookingRepository)
         {
             _behandlingRepository = behandlingRepository;
+            _bookingRepository = bookingRepository;
         }
 
         // Den behandling der skal slettes, så den kan vises på siden
         public Behandling? Behandling { get; private set; }
+
+        // Er behandlingen brugt i en booking, kan den ikke slettes
+        public bool HarBookinger { get; private set; }
 
         // Viser siden med "Er du sikker?"
         public IActionResult OnGet(int id)
@@ -35,6 +40,7 @@ namespace FrisoerWeb.Pages.Admin
                 return NotFound();
             }
 
+            HarBookinger = _bookingRepository.BehandlingHarBookinger(id);
             return Page();
         }
 
@@ -51,6 +57,14 @@ namespace FrisoerWeb.Pages.Admin
             if (behandling == null)
             {
                 return NotFound();
+            }
+
+            // Databasen tillader ikke, at man sletter en behandling med bookinger
+            HarBookinger = _bookingRepository.BehandlingHarBookinger(id);
+            if (HarBookinger)
+            {
+                Behandling = behandling;
+                return Page();
             }
 
             _behandlingRepository.Delete(id);

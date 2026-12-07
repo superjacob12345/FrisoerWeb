@@ -483,6 +483,32 @@ namespace KlasseLib.Repositories
             }
         }
 
+        // Er behandlingen brugt i en booking? (også gamle og aflyste)
+        public bool BehandlingHarBookinger(int behandlingId)
+        {
+            foreach (Booking booking in GetAll())
+            {
+                if (booking.BehandlingId == behandlingId)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Har frisøren bookinger? (også gamle og aflyste)
+        public bool FrisoerHarBookinger(int frisoerId)
+        {
+            foreach (Booking booking in GetAll())
+            {
+                if (booking.FrisoerId == frisoerId)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         // Hjælpemetode: læser en booking fra SQL
         private Booking HentBookingFraReader(SqlDataReader reader)
         {

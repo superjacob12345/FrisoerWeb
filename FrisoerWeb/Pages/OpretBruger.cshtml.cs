@@ -68,6 +68,13 @@ namespace FrisoerWeb.Pages
 
             _userRepository.Add(user);
 
+            // Er det admin, der har oprettet kunden, vises kundelisten
+            if (HttpContext.Session.GetString(LoginModel.SessionRolle) == LoginModel.RolleAdmin)
+            {
+                TempData["Besked"] = user.name + " er oprettet.";
+                return RedirectToPage("/Admin/Kunder");
+            }
+
             TempData["Besked"] = "Din bruger er oprettet. Du kan nu logge ind.";
             return RedirectToPage("/Login");
         }

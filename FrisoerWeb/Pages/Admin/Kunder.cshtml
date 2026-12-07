@@ -1,0 +1,48 @@
+@page
+@model FrisoerWeb.Pages.Admin.KunderModel
+@{
+    ViewData["Title"] = "Kunder";
+}
+
+<h1>Kunder</h1>
+
+@* Viser en besked når admin har oprettet eller ændret en kunde *@
+@if (TempData["Besked"] != null)
+{
+    <div class="alert alert-success">@TempData["Besked"]</div>
+}
+
+<a asp-page="/OpretBruger" class="btn btn-primary mb-3">Opret kunde</a>
+
+@if (Model.Kunder.Count == 0)
+{
+    <p>Der er ingen kunder endnu.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Navn</th>
+                <th>Telefon</th>
+                <th>E-mail</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var k in Model.Kunder)
+            {
+                <tr>
+                    <td>@k.name</td>
+                    <td>@k.phoneNumber</td>
+                    <td>@k.email</td>
+                    <td class="text-end">
+                        <a asp-page="/Admin/RedigerKunde" asp-route-id="@k.userId" class="btn btn-sm btn-outline-primary">Ændr</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-page="/Admin" class="btn btn-link px-0">&larr; Tilbage til administration</a>

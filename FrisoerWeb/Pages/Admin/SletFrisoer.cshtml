@@ -17,6 +17,13 @@
             </div>
             <a asp-page="/Frisoerer" class="btn btn-link px-0">Tilbage</a>
         }
+        else if (Model.HarBookinger)
+        {
+            <div class="alert alert-danger">
+                <strong>@f.name</strong> har en eller flere bookinger og kan derfor ikke slettes.
+            </div>
+            <a asp-page="/Frisoerer" class="btn btn-link px-0">Tilbage</a>
+        }
         else
         {
             <div class="alert alert-warning">
